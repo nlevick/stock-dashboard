@@ -12,24 +12,31 @@ const series = {
 };
 let nextRequestAt = 0;
 
+export const fetchStockSnapshot = async (
+  symbol: string,
+  interval: StockInterval,
+  signal?: AbortSignal
+): Promise<StockData> => {
+  const { responseKey } = series[interval];
+  const url = `${import.meta.env.BASE_URL}data/${encodeURIComponent(symbol)}-${interval}.json`;
+  const snapshot = await fetchStockJson(url, signal);
+  const data = parseStockData(
+    isRecord(snapshot) ? snapshot[responseKey] : undefined
+  ).slice(-OBSERVATION_LIMIT);
+  if (data.length === 0) {
+    throw new StockApiError('PARSE_ERROR', 'Historical snapshot is empty');
+  }
+  return { symbol, data };
+};
+
 export const fetchStockData = async (
   symbol: string,
   interval: StockInterval = 'daily',
   signal?: AbortSignal
 ): Promise<StockData> => {
-  const { endpoint, responseKey } = series[interval];
-  if (import.meta.env.PROD) {
-    const url = `${import.meta.env.BASE_URL}data/${encodeURIComponent(symbol)}-${interval}.json`;
-    const snapshot = await fetchStockJson(url, signal);
-    const data = parseStockData(
-      isRecord(snapshot) ? snapshot[responseKey] : undefined
-    ).slice(-OBSERVATION_LIMIT);
-    if (data.length === 0) {
-      throw new StockApiError('PARSE_ERROR', 'Historical snapshot is empty');
-    }
-    return { symbol, data };
-  }
+  if (import.meta.env.PROD) return fetchStockSnapshot(symbol, interval, signal);
 
+  const { endpoint, responseKey } = series[interval];
   const date = new Date().toISOString().slice(0, 10);
   const cacheKey =
     interval === 'daily'
