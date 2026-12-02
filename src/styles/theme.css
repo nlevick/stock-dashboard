@@ -7,8 +7,10 @@
 @import '../components/QuoteHeader/QuoteHeader.css';
 @import '../components/CandlestickChart/ChartControls/ChartControls.css';
 @import '../components/CandlestickChart/CandlestickChart.css';
+@import './tablePanel.css';
 @import '../components/StockTable/StockTable.css';
 @import '../App/App.css';
+@import '../features/live/BenchmarkPanel.css';
 
 :root {
   color-scheme: dark;
@@ -69,7 +71,6 @@ body {
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  -webkit-font-smoothing: antialiased;
   background: var(--page-surface) top left / 100vw 100vh no-repeat
     var(--bg-primary);
   color: var(--text-primary);
@@ -112,17 +113,15 @@ button {
     0 8px 24px var(--panel-shadow);
 }
 
-@supports (backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px)) {
-  .glass-panel {
+@supports (backdrop-filter: blur(24px)) {
+  .glass-panel:not(.table-panel) {
     background: var(--glass-surface);
-    -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .glass-panel {
+    .glass-panel:not(.table-panel) {
       background: var(--bg-secondary);
-      -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }

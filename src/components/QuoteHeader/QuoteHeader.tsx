@@ -10,6 +10,7 @@ interface QuoteHeaderProps {
   latest?: StockDataPoint;
   previous?: StockDataPoint;
   status?: ReactNode;
+  replay?: boolean;
 }
 
 const signedUsd = new Intl.NumberFormat('en-US', {
@@ -29,6 +30,7 @@ export function QuoteHeader({
   latest,
   previous,
   status,
+  replay = false,
 }: QuoteHeaderProps) {
   const change = latest && previous ? latest.close - previous.close : null;
   const percent =
@@ -40,7 +42,9 @@ export function QuoteHeader({
     <div
       className="quote-header"
       role={latest ? 'group' : undefined}
-      aria-label={latest ? 'Latest close' : undefined}
+      aria-label={
+        latest ? (replay ? 'Simulated quote' : 'Latest close') : undefined
+      }
     >
       <div className="quote-identity">
         <h2 className="quote-symbol">{symbol}</h2>
@@ -63,7 +67,7 @@ export function QuoteHeader({
           )}
         </div>
       </div>
-      <StockSummary observation={latest} />
+      <StockSummary observation={replay ? previous : latest} replay={replay} />
     </div>
   );
 }

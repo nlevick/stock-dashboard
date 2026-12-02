@@ -1,0 +1,198 @@
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+
+import type { InstrumentSymbol } from '@/data/instruments';
+import { useStockData } from '@/hooks/useStockData';
+import { fetchStockSnapshot } from '@/services/stockApi';
+
+import { createCandlePublisher, type PublishMode } from './candlePublisher';
+import type { CandleSnapshot } from './candleSeries';
+import { prepareReplay, toObservation } from './replayChartData';
+import { replayTicks } from './tickReplay';
+
+const PROGRESS_INTERVAL_MS = 100;
+const VISIBLE_CANDLE_LIMIT = 30;
+
+type PlaybackState =
+  | { activeMode: null; message?: string }
+  | { activeMode: PublishMode; message?: never };
+
+interface ReplaySnapshot {
+  candles: CandleSnapshot;
+  ticks: number;
+}
+
+interface ActiveReplay {
+  mode: PublishMode;
+  transport: ReturnType<typeof replayTicks>;
+  publisher: ReturnType<typeof createCandlePublisher>;
+  finish: () => void;
+  received: number;
+  committedSnapshot: ReplaySnapshot | null;
+  publishedAll: boolean;
+}
+
+export function useLiveReplay(symbol: InstrumentSymbol | null) {
+  const seedRequest = useStockData(symbol, 'daily', fetchStockSnapshot);
+  const observations = seedRequest.stockData?.data;
+  const seed = observations?.[observations.length - 1];
+  const closeCents = seed ? Math.round(seed.close * 100) : 0;
+  const prepared = useMemo(
+    () => (closeCents > 0 ? prepareReplay(closeCents) : null),
+    [closeCents]
+  );
+  const [playback, setPlayback] = useState<PlaybackState>({ activeMode: null });
+  const [progress, setProgress] = useState(0);
+  const [snapshot, setSnapshot] = useState<ReplaySnapshot | null>(null);
+  const [previousSymbol, setPreviousSymbol] = useState(symbol);
+  if (symbol !== previousSymbol) {
+    setPreviousSymbol(symbol);
+    setPlayback({ activeMode: null });
+    setProgress(0);
+    setSnapshot(null);
+  }
+  const activeReplay = useRef<ActiveReplay | null>(null);
+  const closed = snapshot?.candles.closed ?? prepared?.initial;
+  const open = snapshot?.candles.open;
+  const visibleClosedCount = open
+    ? VISIBLE_CANDLE_LIMIT - 1
+    : VISIBLE_CANDLE_LIMIT;
+  const closedObservations = useMemo(
+    () => closed?.slice(-visibleClosedCount).map(toObservation) ?? [],
+    [closed, visibleClosedCount]
+  );
+  const data = useMemo(
+    () =>
+      open ? [...closedObservations, toObservation(open)] : closedObservations,
+    [closedObservations, open]
+  );
+
+  const cancelActiveReplay = useCallback(() => {
+    const run = activeReplay.current;
+    if (!run) return;
+    activeReplay.current = null;
+    run.transport.cancel();
+    run.publisher.cancel();
+    return run;
+  }, []);
+
+  const stopPlayback = useCallback(
+    (message?: string) => {
+      const run = cancelActiveReplay();
+      if (!run) return;
+      setSnapshot(run.committedSnapshot);
+      setPlayback({ activeMode: null, message });
+    },
+    [cancelActiveReplay]
+  );
+
+  const interrupt = useCallback(() => {
+    stopPlayback('Tab hidden. Run the burst again.');
+  }, [stopPlayback]);
+
+  useLayoutEffect(() => {
+    if (!symbol) return;
+
+    function handleVisibility() {
+      if (document.hidden) interrupt();
+    }
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      cancelActiveReplay();
+    };
+  }, [cancelActiveReplay, interrupt, symbol]);
+
+  useLayoutEffect(() => {
+    const run = activeReplay.current;
+    if (!run || !snapshot) return;
+    // The SVG has committed this snapshot. A commit can cover several requests.
+    run.committedSnapshot = snapshot;
+    if (run.publishedAll) run.finish();
+  }, [snapshot]);
+
+  const start = useCallback(
+    (mode: PublishMode) => {
+      if (!symbol || !prepared || document.hidden) return;
+      // React queues state updates. Commit the initial chart before starting the clock.
+      flushSync(() => {
+        setSnapshot(null);
+        setProgress(0);
+        setPlayback({ activeMode: mode });
+      });
+      let lastProgressAt = -Infinity;
+
+      const publisher = createCandlePublisher(
+        mode,
+        prepared.initial,
+        (candles) => {
+          setSnapshot({ candles, ticks: run.received });
+        }
+      );
+      const transport = replayTicks(
+        prepared.trace,
+        (tick, deliveredAt) => {
+          if (document.hidden) {
+            interrupt();
+            return;
+          }
+          run.received += 1;
+          publisher.accept(tick);
+          if (deliveredAt - lastProgressAt >= PROGRESS_INTERVAL_MS) {
+            lastProgressAt = deliveredAt;
+            setProgress(run.received);
+          }
+        },
+        () =>
+          publisher.finish(() => {
+            run.publishedAll = true;
+            run.finish();
+          })
+      );
+      const run: ActiveReplay = {
+        mode,
+        transport,
+        publisher,
+        finish() {
+          if ((run.committedSnapshot?.ticks ?? 0) < run.received) return;
+          if (document.hidden) {
+            interrupt();
+            return;
+          }
+          activeReplay.current = null;
+          setPlayback({ activeMode: null });
+        },
+        received: 0,
+        committedSnapshot: null,
+        publishedAll: false,
+      };
+      activeReplay.current = run;
+    },
+    [prepared, interrupt, symbol]
+  );
+
+  const togglePlayback = useCallback(
+    (mode: PublishMode) => {
+      const run = activeReplay.current;
+      if (!run) {
+        start(mode);
+      } else if (run.mode === mode) {
+        stopPlayback();
+      }
+    },
+    [start, stopPlayback]
+  );
+
+  return {
+    seed,
+    seedRequest,
+    data,
+    stopPlayback,
+    playback: {
+      ...playback,
+      progress,
+      totalTicks: prepared?.trace.length ?? 0,
+      onPlayback: togglePlayback,
+    },
+  };
+}

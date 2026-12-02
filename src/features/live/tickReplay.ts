@@ -5,7 +5,7 @@ export interface Tick {
 }
 
 export const REPLAY_TICK_COUNT = 12_000;
-const REPLAY_TICKS_PER_SECOND = 2_000;
+export const REPLAY_TICKS_PER_SECOND = 2_000;
 const REPLAY_SEED = 0x773459ab;
 
 export function createTickTrace(

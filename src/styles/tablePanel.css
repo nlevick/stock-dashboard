@@ -1,0 +1,60 @@
+.table-panel {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem clamp(0.75rem, 2.5vw, 1.5rem);
+}
+
+.table-panel > h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.table-panel table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-panel :is(th, td) {
+  padding: 0.375rem 0.625rem;
+  text-align: end;
+}
+
+.table-panel th:first-child {
+  text-align: start;
+}
+
+.table-panel thead th {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.table-panel tbody th {
+  font-weight: inherit;
+}
+
+.table-panel tbody tr:nth-child(even) {
+  background: var(--row-surface);
+}
+
+@media (max-width: 760px) {
+  .table-panel {
+    gap: 0.5rem;
+    padding-block: 0.625rem;
+  }
+
+  .table-panel :is(th, td) {
+    padding-block: 0.3125rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .table-panel :is(th, td) {
+    padding-inline: 0.375rem;
+  }
+}

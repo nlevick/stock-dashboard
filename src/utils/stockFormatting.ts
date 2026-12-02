@@ -15,3 +15,10 @@ const observationDate = new Intl.DateTimeFormat('en-US', {
 export function formatObservationDate(date: string) {
   return observationDate.format(new Date(date));
 }
+
+export function formatReplayTime(date: string) {
+  const seconds = Date.parse(date) / 1_000;
+  const elapsed = Math.abs(seconds);
+  const minutes = Math.floor(elapsed / 60);
+  return `${seconds < 0 ? '−' : '+'}${minutes}:${String(elapsed % 60).padStart(2, '0')}`;
+}

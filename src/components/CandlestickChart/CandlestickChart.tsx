@@ -1,6 +1,6 @@
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,8 +10,12 @@ import {
 } from 'react';
 
 import { Statistic } from '@/components/ui/Statistic/Statistic';
-import type { StockDataPoint, StockInterval } from '@/types/stock';
-import { formatPrice, formatShareCount } from '@/utils/stockFormatting';
+import type { ChartSource, StockDataPoint } from '@/types/stock';
+import {
+  formatPrice,
+  formatReplayTime,
+  formatShareCount,
+} from '@/utils/stockFormatting';
 
 import { CandlestickPlot } from './CandlestickPlot';
 import { buildChartModel, CHART_HEIGHT, CHART_WIDTH } from './chartModel';
@@ -19,7 +23,7 @@ import type { ChartView } from './ChartControls/ChartControls';
 
 interface CandlestickChartProps {
   data: readonly StockDataPoint[];
-  interval: StockInterval;
+  interval: ChartSource;
   view: ChartView;
   loading?: boolean;
   status?: ReactNode;
@@ -29,11 +33,20 @@ interface CandlestickChartProps {
 }
 
 interface ObservationSelection {
-  data: readonly StockDataPoint[];
+  data?: readonly StockDataPoint[];
   date: string;
   source: 'pointer' | 'touch' | 'keyboard';
+  announcement?: string;
   tablePin?: CandlestickChartProps['tablePin'];
 }
+
+const observationFields = [
+  { label: 'Open', key: 'open', format: formatPrice },
+  { label: 'High', key: 'high', format: formatPrice },
+  { label: 'Low', key: 'low', format: formatPrice },
+  { label: 'Close', key: 'close', format: formatPrice },
+  { label: 'Volume', key: 'volume', format: formatShareCount },
+] as const;
 
 const MIN_CHART_WIDTH = 160;
 const MIN_CHART_HEIGHT = 120;
@@ -55,9 +68,12 @@ export function CandlestickChart({
   });
   const [observationSelection, setObservationSelection] =
     useState<ObservationSelection | null>(null);
+  const live = interval === 'live';
   if (
     observationSelection &&
-    (observationSelection.data !== data ||
+    ((live
+      ? !data.some(({ date }) => observationSelection.date === date)
+      : observationSelection.data !== data) ||
       (tablePin && observationSelection.tablePin !== tablePin))
   ) {
     setObservationSelection(null);
@@ -75,8 +91,13 @@ export function CandlestickChart({
   const selectedObservation =
     selectedIndex === -1 ? undefined : data[selectedIndex];
   const readoutObservation = selectedObservation ?? latestObservation;
+  const readoutTime = readoutObservation
+    ? live
+      ? formatReplayTime(readoutObservation.date)
+      : readoutObservation.date
+    : '—';
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
 
@@ -100,24 +121,26 @@ export function CandlestickChart({
     return () => observer.disconnect();
   }, []);
 
-  const fields = [
-    ['Open', readoutObservation && formatPrice(readoutObservation.open)],
-    ['High', readoutObservation && formatPrice(readoutObservation.high)],
-    ['Low', readoutObservation && formatPrice(readoutObservation.low)],
-    ['Close', readoutObservation && formatPrice(readoutObservation.close)],
-    [
-      'Volume',
-      readoutObservation && formatShareCount(readoutObservation.volume),
-    ],
-  ] as const;
-
   function inspect(index: number, source: ObservationSelection['source']) {
-    const date = data[index].date;
+    const observation = data[index];
+    const { date } = observation;
     if (
       observationSelection?.source !== source ||
-      observationSelection.date !== date
+      observationSelection.date !== date ||
+      source === 'keyboard'
     ) {
-      setObservationSelection({ data, date, source, tablePin });
+      const time = live ? formatReplayTime(date) : date;
+      const announcement =
+        source === 'keyboard'
+          ? `${time}. ${observationFields.map(({ label, key, format }) => `${label} ${format(observation[key])}`).join(', ')}.`
+          : undefined;
+      setObservationSelection({
+        data: live ? undefined : data,
+        date,
+        source,
+        announcement,
+        tablePin,
+      });
     }
     if (source !== 'pointer' && tablePin) onTablePinClear?.();
   }
@@ -169,26 +192,26 @@ export function CandlestickChart({
       >
         <dl className="chart-readout">
           <Statistic
-            label="Date"
+            label={live ? 'Replay time' : 'Date'}
             value={
-              readoutObservation ? (
-                <time dateTime={readoutObservation.date}>
-                  {readoutObservation.date}
-                </time>
+              readoutObservation && !live ? (
+                <time dateTime={readoutObservation.date}>{readoutTime}</time>
               ) : (
-                '—'
+                readoutTime
               )
             }
           />
-          {fields.map(([label, value]) => (
-            <Statistic key={label} label={label} value={value ?? '—'} />
+          {observationFields.map(({ label, key, format }) => (
+            <Statistic
+              key={key}
+              label={label}
+              value={readoutObservation ? format(readoutObservation[key]) : '—'}
+            />
           ))}
         </dl>
       </div>
       <p className="visually-hidden" role="status" aria-atomic="true">
-        {observationSelection?.source === 'keyboard' &&
-          selectedObservation &&
-          `${selectedObservation.date}. ${fields.map(([label, value]) => `${label} ${value}`).join(', ')}.`}
+        {observationSelection?.announcement}
       </p>
       <div className="chart-plot" data-empty={!hasData} data-loading={loading}>
         <CandlestickPlot
@@ -217,8 +240,7 @@ export function CandlestickChart({
         <div className="chart-status">{status}</div>
       </div>
       <p id={instructionsId} className="chart-instructions" hidden={!hasData}>
-        Use the arrow keys to inspect {interval} prices. Home and End jump to
-        the first and last observation.
+        Arrows inspect. Home/End go to first/last.
       </p>
     </>
   );

@@ -16,7 +16,12 @@ type Result = { request: Request } & (
 
 export function useStockData(
   symbol: InstrumentSymbol | null,
-  interval: StockInterval = 'daily'
+  interval: StockInterval = 'daily',
+  load: (
+    symbol: InstrumentSymbol,
+    interval: StockInterval,
+    signal: AbortSignal
+  ) => Promise<StockData> = fetchStockData
 ) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -34,7 +39,7 @@ export function useStockData(
     queueMicrotask(() => {
       if (controller.signal.aborted) return;
 
-      fetchStockData(request.symbol, request.interval, controller.signal).then(
+      load(request.symbol, request.interval, controller.signal).then(
         (data) => {
           if (!controller.signal.aborted) {
             setResult({ request, data, error: null });
@@ -52,7 +57,7 @@ export function useStockData(
     });
 
     return () => controller.abort();
-  }, [request]);
+  }, [request, load]);
 
   return {
     loading: request !== null && current === null,

@@ -1,4 +1,5 @@
 export type StockInterval = 'daily' | 'weekly';
+export type ChartSource = StockInterval | 'live';
 
 export interface StockDataPoint {
   date: string;

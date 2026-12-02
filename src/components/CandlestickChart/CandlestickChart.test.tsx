@@ -250,7 +250,7 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
     within(ticker).getByRole('button', { name: 'SPY', pressed: true })
   ).toBeTruthy();
   expect(
-    screen.getByRole('button', { name: 'Daily', pressed: true })
+    screen.getByRole('button', { name: '1D', pressed: true })
   ).toBeTruthy();
   const candleChart = await screen.findByRole(
     'img',
@@ -273,7 +273,7 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   ).toHaveLength(100);
   expect(fetch).toHaveBeenCalledTimes(1);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+  fireEvent.click(screen.getByRole('button', { name: '1W' }));
   await waitFor(
     () => expect(volumeMarks(candleChart, 'Weekly')).toHaveLength(100),
     requestWait
@@ -301,20 +301,20 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
     requestWait
   );
   expect(
-    screen.getByRole('button', { name: 'Weekly', pressed: true })
+    screen.getByRole('button', { name: '1W', pressed: true })
   ).toBeTruthy();
   expect(
     screen.getByRole('button', { name: 'Bars', pressed: true })
   ).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Daily' }));
+  fireEvent.click(screen.getByRole('button', { name: '1D' }));
   await waitFor(
     () => expect(volumeMarks(candleChart, 'Daily')).toHaveLength(100),
     requestWait
   );
   fireEvent.click(within(ticker).getByRole('button', { name: 'SPY' }));
   await screen.findByRole('heading', { name: 'SPY' }, requestWait);
-  fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+  fireEvent.click(screen.getByRole('button', { name: '1W' }));
   await waitFor(
     () => expect(volumeMarks(candleChart, 'Weekly')).toHaveLength(100),
     requestWait
@@ -376,4 +376,46 @@ it('draws the high–low stem with the open tick on the left and the close tick 
   expect(open.getAttribute('y2')).toBe(open.getAttribute('y1'));
   expect(Number(close.getAttribute('y1'))).toBeCloseTo(candleTop);
   expect(close.getAttribute('y2')).toBe(close.getAttribute('y1'));
+});
+
+it('keeps keyboard inspection and SVG marks by replay timestamp until eviction', () => {
+  const [first, second, last] = observations.map((observation, index) => ({
+    ...observation,
+    date: new Date(index * 1_000).toISOString(),
+  }));
+  const { rerender } = render(
+    <CandlestickChart data={[first, second]} interval="live" view="candles" />
+  );
+  const chart = screen.getByRole('img', { name: candleChartLabel });
+  const readout = within(
+    screen.getByRole('group', { name: 'Inspected observation' })
+  );
+  const firstMark = chart.querySelector('.chart-candle');
+  fireEvent.keyDown(chart, { key: 'Home' });
+  expect(readout.getByText('+0:00')).toBeTruthy();
+  const announcement = screen.getByRole('status');
+  const firstAnnouncement = announcement.textContent;
+  expect(firstAnnouncement).toContain('Volume 7,000');
+
+  rerender(
+    <CandlestickChart
+      data={[{ ...first, volume: 19_000 }, second, last]}
+      interval="live"
+      view="candles"
+    />
+  );
+  expect(readout.getByText('+0:00')).toBeTruthy();
+  expect(readout.getByText('19,000')).toBeTruthy();
+  expect(announcement.textContent).toBe(firstAnnouncement);
+  fireEvent.keyDown(chart, { key: 'Home' });
+  expect(announcement.textContent).toContain('Volume 19,000');
+  expect(chart.querySelector('.chart-crosshair')).toBeTruthy();
+  expect(chart.querySelector('.chart-candle')).toBe(firstMark);
+
+  rerender(
+    <CandlestickChart data={[second, last]} interval="live" view="candles" />
+  );
+  expect(readout.getByText('+0:02')).toBeTruthy();
+  expect(chart.querySelector('.chart-crosshair')).toBeNull();
+  expect(chart.contains(firstMark)).toBe(false);
 });

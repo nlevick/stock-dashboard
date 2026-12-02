@@ -9,16 +9,21 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { fetchStockData } from '@/services/stockApi';
+import { fetchStockData, fetchStockSnapshot } from '@/services/stockApi';
 import type { StockData } from '@/types/stock';
 
 import App from './App';
 
-vi.mock('@/services/stockApi', () => ({ fetchStockData: vi.fn() }));
+vi.mock('@/services/stockApi', () => ({
+  fetchStockData: vi.fn(),
+  fetchStockSnapshot: vi.fn(),
+}));
 
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 it('replaces the ticker data in place and keeps the quote fixed during chart inspection', async () => {
@@ -87,7 +92,7 @@ it('replaces the ticker data in place and keeps the quote fixed during chart ins
     const summary = within(quote.getByLabelText('Daily statistics'));
     expect(
       summary.getAllByRole('definition').map((item) => item.textContent)
-    ).toEqual([date, ...stats]);
+    ).toEqual([...stats, date]);
   };
   expect(
     screen.getByRole('heading', { name: 'Daily statistics' })
@@ -146,7 +151,7 @@ it.each([
     });
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+    fireEvent.click(screen.getByRole('button', { name: '1W' }));
     expect((await screen.findByRole('alert')).textContent).toBe(message);
 
     if (failedInterval === 'daily') {
@@ -191,4 +196,120 @@ it('shows an empty-history message and keeps the chart and table panels in place
     screen.queryByRole('img', { name: 'Candlestick price and volume chart' })
   ).toBeNull();
   expect(screen.queryByRole('table', { name: 'Historical prices' })).toBeNull();
+});
+
+it('cancels a pending replay frame on ticker or source changes and restores historical row inspection', async () => {
+  const snapshot = (symbol: string, interval = 'daily') => {
+    const close = symbol === 'SPY' ? 689.81 : 33.02;
+    return {
+      symbol,
+      data: [
+        interval === 'weekly' ? '2026-11-13' : '2026-11-19',
+        '2026-11-20',
+      ].map((date) => ({
+        date,
+        open: close,
+        low: close,
+        high: close,
+        close,
+        volume: 1,
+      })),
+    };
+  };
+  vi.mocked(fetchStockData).mockImplementation(async (symbol, interval) =>
+    snapshot(symbol, interval)
+  );
+  vi.mocked(fetchStockSnapshot).mockImplementation(async (symbol) =>
+    snapshot(symbol)
+  );
+
+  const messages: (() => void)[] = [];
+  vi.stubGlobal(
+    'MessageChannel',
+    class {
+      port1 = { onmessage: () => {}, close: () => {} };
+      port2 = {
+        postMessage: () => messages.push(() => this.port1.onmessage()),
+        close: () => {},
+      };
+    }
+  );
+  const frames: FrameRequestCallback[] = [];
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    frames.push(callback)
+  );
+  const cancelFrame = vi
+    .spyOn(window, 'cancelAnimationFrame')
+    .mockImplementation(() => {});
+
+  render(<App />);
+  expect(
+    screen.getByRole('button', { name: '1D', pressed: true })
+  ).toBeTruthy();
+  await screen.findByRole('table', { name: 'Historical prices' });
+  fireEvent.click(screen.getByRole('button', { name: '1W' }));
+  await screen.findByRole('button', { name: 'Nov 13, 2026' });
+  const live = screen.getByRole('button', { name: 'Simulated live' });
+  live.focus();
+  fireEvent.click(live);
+  expect(document.activeElement).toBe(live);
+  expect(screen.queryByRole('group', { name: 'Bar interval' })).toBeNull();
+  expect(screen.getByText('1s')).toBeTruthy();
+  expect(screen.queryByRole('table', { name: 'Historical prices' })).toBeNull();
+  await screen.findByRole('group', { name: 'Simulated quote' });
+  expect(
+    screen.getByText('$689.81', { selector: '.quote-price' })
+  ).toBeTruthy();
+  const markCount = () =>
+    screen.getByRole('img').querySelectorAll('.chart-candle').length;
+  expect(markCount()).toBe(30);
+  fireEvent.click(screen.getByRole('button', { name: 'Run batched replay' }));
+  const firstPublish = frames.length + 1;
+  act(() => messages.shift()?.());
+  expect(frames).toHaveLength(firstPublish);
+
+  fireEvent.click(screen.getByRole('button', { name: 'IBIT' }));
+  expect(cancelFrame).toHaveBeenCalledWith(firstPublish);
+  act(() => frames[firstPublish - 1](16));
+  await screen.findByRole('group', { name: 'Simulated quote' });
+  expect(screen.getByText('$33.02', { selector: '.quote-price' })).toBeTruthy();
+  expect(screen.queryByText('$689.81')).toBeNull();
+  expect(markCount()).toBe(30);
+  expect(
+    within(
+      screen.getByRole('group', { name: 'Inspected observation' })
+    ).getByText('−0:01')
+  ).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Run batched replay' }));
+  const secondPublish = frames.length + 1;
+  act(() => {
+    messages.shift()?.();
+    messages.shift()?.();
+  });
+  expect(frames).toHaveLength(secondPublish);
+  const history = screen.getByRole('button', { name: 'History' });
+  history.focus();
+  fireEvent.click(history);
+  expect(document.activeElement).toBe(history);
+  expect(
+    screen.getByRole('button', { name: '1W', pressed: true })
+  ).toBeTruthy();
+  expect(cancelFrame).toHaveBeenCalledWith(secondPublish);
+  act(() => frames[secondPublish - 1](32));
+
+  async function expectHistoricalPin(date: string, label: string) {
+    const row = await screen.findByRole('button', { name: date });
+    fireEvent.click(row);
+    expect(row.getAttribute('aria-current')).toBe('true');
+    expect(
+      within(
+        screen.getByRole('group', { name: 'Inspected observation' })
+      ).getByText(label)
+    ).toBeTruthy();
+  }
+
+  await expectHistoricalPin('Nov 13, 2026', '2026-11-13');
+  fireEvent.click(screen.getByRole('button', { name: '1D' }));
+  await expectHistoricalPin('Nov 19, 2026', '2026-11-19');
 });

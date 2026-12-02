@@ -55,8 +55,17 @@
 
 .stock-summary {
   display: grid;
-  grid-template-columns: 7.5rem 4.5rem 10.25rem 7rem;
+  grid-template-columns: 4.5rem 10.25rem 7rem minmax(7.5rem, 1fr);
   gap: 0.375rem clamp(0.5rem, 1.25vw, 1.25rem);
+}
+
+.stock-summary--replay {
+  grid-template-columns: minmax(7.5rem, 1fr);
+}
+
+.stock-summary > .statistic:last-child {
+  grid-column: -2;
+  text-align: end;
 }
 
 .stock-summary dt {
@@ -75,7 +84,12 @@
 
 @container (max-width: 32rem) {
   .stock-summary {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-rows: repeat(2, minmax(2.4375rem, auto));
+  }
+
+  .stock-summary > .statistic:last-child {
+    grid-row: 2;
   }
 }
 

@@ -1,10 +1,14 @@
 .chart-controls {
+  --interval-button-width: 2.25rem;
+  --chart-button-height: 2rem;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 1rem;
 }
 
+.chart-modes,
 .chart-intervals,
 .chart-views {
   display: flex;
@@ -16,7 +20,7 @@
 }
 
 .chart-controls button {
-  min-height: 2rem;
+  min-height: var(--chart-button-height);
   padding: 0 0.5rem;
   border: 0;
   border-radius: 0.375rem;
@@ -25,7 +29,7 @@
   font-size: 0.875rem;
 }
 
-.chart-controls button:hover {
+.chart-controls button:enabled:hover {
   background: var(--control-hover);
   color: var(--accent);
 }
@@ -36,8 +40,25 @@
   color: var(--accent);
 }
 
+.chart-modes button {
+  white-space: nowrap;
+}
+
+.chart-interval-slot {
+  display: grid;
+  align-items: center;
+  inline-size: calc(2 * var(--interval-button-width) + 0.375rem);
+  min-block-size: calc(var(--chart-button-height) + 0.25rem);
+}
+
 .chart-intervals button {
-  min-inline-size: 4rem;
+  min-inline-size: var(--interval-button-width);
+}
+
+.chart-live-interval {
+  padding-inline-start: 0.625rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
 }
 
 .chart-views button {
@@ -68,8 +89,9 @@
 }
 
 @media (pointer: coarse) {
-  .chart-controls button {
-    min-height: 44px;
+  .chart-controls {
+    --interval-button-width: 44px;
+    --chart-button-height: 44px;
   }
 
   .chart-views button {

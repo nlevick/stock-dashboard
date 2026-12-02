@@ -4,15 +4,15 @@ import type {
   RefObject,
 } from 'react';
 
-import type { StockDataPoint, StockInterval } from '@/types/stock';
-import { formatPrice } from '@/utils/stockFormatting';
+import type { ChartSource, StockDataPoint } from '@/types/stock';
+import { formatPrice, formatReplayTime } from '@/utils/stockFormatting';
 
 import type { buildChartModel } from './chartModel';
 import type { ChartView } from './ChartControls/ChartControls';
 
 interface CandlestickPlotProps {
   data: readonly StockDataPoint[];
-  interval: StockInterval;
+  interval: ChartSource;
   view: ChartView;
   width: number;
   height: number;
@@ -37,6 +37,11 @@ const axisDates = {
     year: 'numeric',
     timeZone: 'UTC',
   }),
+};
+const volumeLabels: Record<ChartSource, string> = {
+  daily: 'Daily volume',
+  weekly: 'Weekly volume',
+  live: 'Simulated one-second volume',
 };
 const chartLabels: Record<ChartView, string> = {
   candles: 'Candlestick price and volume chart',
@@ -94,7 +99,7 @@ export function CandlestickPlot({
           </text>
         </g>
       ))}
-      <g aria-label={interval === 'daily' ? 'Daily volume' : 'Weekly volume'}>
+      <g aria-label={volumeLabels[interval]}>
         {data.map(({ date, open, close, volume: shareVolume }) => (
           <rect
             key={date}
@@ -164,7 +169,9 @@ export function CandlestickPlot({
                   : 'middle'
           }
         >
-          {axisDates[interval].format(new Date(date))}
+          {interval === 'live'
+            ? formatReplayTime(date)
+            : axisDates[interval].format(new Date(date))}
         </text>
       ))}
       {selectedObservation && (

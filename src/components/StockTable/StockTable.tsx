@@ -109,7 +109,7 @@ export function StockTable({
 
   return (
     <section
-      className="stock-history glass-panel"
+      className="stock-history table-panel glass-panel"
       aria-labelledby={heading}
       onFocus={({ target }) => {
         if (scrollRef.current?.contains(target)) {
@@ -146,10 +146,14 @@ export function StockTable({
                 >
                   <button type="button" onClick={() => sortBy(key)}>
                     {label}
-                    <span className="stock-table-sort-arrow" aria-hidden="true">
-                      {sort.column === key &&
-                        (sort.direction === 'ascending' ? '↑' : '↓')}
-                    </span>
+                    {sort.column === key && (
+                      <span
+                        className="stock-table-sort-arrow"
+                        aria-hidden="true"
+                      >
+                        {sort.direction === 'ascending' ? '↑' : '↓'}
+                      </span>
+                    )}
                   </button>
                 </th>
               ))}
