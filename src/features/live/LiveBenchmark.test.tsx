@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
@@ -67,6 +68,7 @@ async function openReplay() {
     symbol,
   }));
   vi.mocked(fetchStockData).mockResolvedValue(fixture);
+  vi.spyOn(console, 'info').mockImplementation(() => {});
   let hidden = false;
   vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
   render(<App />);
@@ -138,6 +140,7 @@ it('cancels a run without losing focus and starts the other mode from the first 
   advance(500);
   expect(screen.queryByText('1/4')).toBeNull();
   expect(chart.textContent).toBe(frozenCandle);
+  expect(console.info).not.toHaveBeenCalled();
   fireEvent.click(batched);
   expect(screen.getByRole('button', { name: 'Cancel batched replay' })).toBe(
     batched
@@ -152,6 +155,8 @@ it('cancels a run without losing focus and starts the other mode from the first 
     batched
   );
   expect(unbatched.disabled).toBe(false);
+  expect(screen.getByText('4/4')).toBeTruthy();
+  expect(console.info).toHaveBeenCalledOnce();
 
   fireEvent.click(batched);
   advance(25);
@@ -188,5 +193,154 @@ it.each(['tab hiding', 'a chart style change'] as const)(
     expect(
       screen.getByRole('button', { name: 'Run batched replay' })
     ).toBeTruthy();
+    expect(console.info).not.toHaveBeenCalled();
   }
 );
+
+it('records only uninterrupted runs in the selected mode and resets the comparison on a ticker change', async () => {
+  const { advance, setHidden } = await openReplay();
+  const table = within(
+    screen.getByRole('table', { name: 'Replay results by mode' })
+  );
+  const batched = within(
+    table.getByRole('columnheader', { name: 'Batched' })
+  ).getByRole('button', { name: 'Run batched replay' });
+  const unbatched = within(
+    table.getByRole('columnheader', { name: 'Unbatched' })
+  ).getByRole('button', { name: 'Run unbatched replay' });
+  const body = within(table.getAllByRole('rowgroup')[1]);
+  const tickCounts = within(
+    table.getByRole('row', { name: /^Ticks received/ })
+  );
+  const empty = ['—', '—', '—', '—'];
+  const results = (column: number) =>
+    body
+      .getAllByRole('row')
+      .map((row) => within(row).getAllByRole('cell')[column].textContent);
+  const chartReadout = () =>
+    screen.getByRole('group', { name: 'Inspected observation' }).textContent;
+  const initialCandle = chartReadout();
+
+  expect(results(0)).toEqual(empty);
+  expect(results(1)).toEqual(empty);
+  fireEvent.click(batched);
+  advance(155);
+  expect(results(1).slice(1)).toEqual(empty.slice(1));
+  expect(tickCounts.getByText(/^[34]\/4$/)).toBeTruthy();
+  const lastVolumeHeight = () =>
+    screen
+      .getByRole('img')
+      .querySelector('.chart-volume:last-of-type')
+      ?.getAttribute('height');
+  const beforeFinalCommit = lastVolumeHeight();
+  let volumeHeightAtCompletion: string | null | undefined;
+  vi.mocked(console.info).mockImplementationOnce(() => {
+    volumeHeightAtCompletion = lastVolumeHeight();
+  });
+  advance(15);
+  const finalVolumeHeight = lastVolumeHeight();
+  expect(finalVolumeHeight).toBeTruthy();
+  expect(finalVolumeHeight).not.toBe(beforeFinalCommit);
+  expect(volumeHeightAtCompletion).toBe(finalVolumeHeight);
+  const frameResult = results(1);
+  const finalCandle = chartReadout();
+  expect(frameResult).not.toContain('—');
+  expect(results(0)).toEqual(empty);
+  expect(finalCandle).not.toBe(initialCandle);
+  expect(tickCounts.getByText('4/4')).toBeTruthy();
+  expect(console.info).toHaveBeenLastCalledWith(
+    'Replay benchmark',
+    expect.objectContaining({
+      mode: 'frame',
+      ticks: 4,
+      ticksPerSecond: expect.any(Number),
+      publishesPerSecond: expect.any(Number),
+      latencySamples: 4,
+      p95TickToChartMs: expect.any(Number),
+      p95FrameIntervalMs: expect.any(Number),
+      frameGapsOver33Ms: expect.any(Number),
+    })
+  );
+
+  const requestFrame = window.requestAnimationFrame;
+  const beforeClock = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementationOnce((callback) => {
+      expect(chartReadout()).toBe(initialCandle);
+      return requestFrame(callback);
+    });
+  fireEvent.click(unbatched);
+  expect(beforeClock).toHaveBeenCalled();
+  beforeClock.mockRestore();
+  advance(170);
+  const tickResult = results(0);
+  expect(tickResult).toEqual([
+    '4/4',
+    expect.stringMatching(/ s$/),
+    '4',
+    expect.stringMatching(/ ms$/),
+  ]);
+  expect(results(1)).toEqual(frameResult);
+  expect(chartReadout()).toBe(finalCandle);
+
+  fireEvent.click(batched);
+  advance(25);
+  expect(results(1)).toEqual(['1/4', ...empty.slice(1)]);
+  expect(results(0)).toEqual(tickResult);
+  fireEvent.click(batched);
+  expect(results(1)).toEqual(frameResult);
+  expect(results(0)).toEqual(tickResult);
+  fireEvent.click(batched);
+  advance(25);
+  setHidden(true);
+  advance(175);
+  expect(results(1)).toEqual(frameResult);
+  expect(results(0)).toEqual(tickResult);
+
+  setHidden(false);
+  fireEvent.click(batched);
+  advance(175);
+  expect(results(1)).not.toContain('—');
+  expect(results(1)).not.toEqual(frameResult);
+  expect(results(0)).toEqual(tickResult);
+
+  const latestFrameResult = results(1);
+  fireEvent.click(batched);
+  advance(25);
+  fireEvent.click(screen.getByRole('button', { name: 'Line' }));
+  expect(table.getByRole('button', { name: 'Run batched replay' })).toBe(
+    batched
+  );
+  expect(
+    screen.getByText('Chart style changed. Run the burst again.')
+  ).toBeTruthy();
+  advance(175);
+  expect(results(1)).toEqual(empty);
+  expect(results(0)).toEqual(empty);
+
+  fireEvent.click(batched);
+  advance(175);
+  expect(results(1)).not.toContain('—');
+  expect(results(0)).toEqual(empty);
+  fireEvent.click(screen.getByRole('button', { name: 'Candles' }));
+  expect(results(1)).toEqual(latestFrameResult);
+  expect(results(0)).toEqual(tickResult);
+
+  fireEvent.click(screen.getByRole('button', { name: 'History' }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Simulated live' }));
+  });
+  expect(chartReadout()).toBe(initialCandle);
+  const reopened = screen.getByRole('table', {
+    name: 'Replay results by mode',
+  });
+  expect(within(reopened).getAllByText('4/4')).toHaveLength(2);
+
+  fireEvent.click(screen.getByRole('button', { name: 'IBIT' }));
+  const nextTable = screen.getByRole('table', {
+    name: 'Replay results by mode',
+  });
+  expect(
+    within(nextTable).getAllByRole('cell', { name: 'No completed run' })
+  ).toHaveLength(8);
+});

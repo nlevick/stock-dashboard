@@ -10,6 +10,8 @@ import { DataStatus } from '@/components/DataStatus/DataStatus';
 import { QuoteHeader } from '@/components/QuoteHeader/QuoteHeader';
 import type { InstrumentSymbol } from '@/data/instruments';
 import { BenchmarkPanel } from '@/features/live/BenchmarkPanel';
+import type { PublishMode } from '@/features/live/candlePublisher';
+import type { ReplayResult } from '@/features/live/replayMetrics';
 import { useLiveReplay } from '@/features/live/useLiveReplay';
 
 const ReplayChart = memo(CandlestickChart);
@@ -19,14 +21,21 @@ export function PriceWorkspace({
   liveSymbol,
   controls,
   history,
+  results,
+  onResult,
 }: {
   liveSymbol: InstrumentSymbol | null;
   controls: ChartControlsProps;
   history: { quote: ReactNode; chart: ReactNode; table: ReactNode } | null;
+  results: Partial<Record<PublishMode, ReplayResult>>;
+  onResult: (mode: PublishMode, result: ReplayResult) => void;
 }) {
   const { view, onViewChange } = controls;
-  const { seed, seedRequest, data, playback, stopPlayback } =
-    useLiveReplay(liveSymbol);
+  const { seed, seedRequest, data, playback, stopPlayback } = useLiveReplay(
+    liveSymbol,
+    view,
+    onResult
+  );
   const selectView = useCallback(
     (nextView: ChartView) => {
       if (view === nextView) return;
@@ -77,7 +86,11 @@ export function PriceWorkspace({
           history?.chart
         )}
       </section>
-      {liveSymbol ? <BenchmarkPanel {...playback} /> : history?.table}
+      {liveSymbol ? (
+        <BenchmarkPanel results={results} {...playback} />
+      ) : (
+        history?.table
+      )}
     </>
   );
 }

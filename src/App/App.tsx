@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { CandlestickChart } from '@/components/CandlestickChart/CandlestickChart';
 import type {
@@ -12,6 +12,8 @@ import { StockTable } from '@/components/StockTable/StockTable';
 import { SymbolRail } from '@/components/SymbolRail/SymbolRail';
 import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle';
 import { instruments, type InstrumentSymbol } from '@/data/instruments';
+import type { PublishMode } from '@/features/live/candlePublisher';
+import type { ReplayResult } from '@/features/live/replayMetrics';
 import { useStockData } from '@/hooks/useStockData';
 import { useTheme } from '@/hooks/useTheme';
 import type { StockDataPoint, StockInterval } from '@/types/stock';
@@ -29,7 +31,10 @@ interface Prices extends Pick<Selection, 'symbol' | 'interval'> {
   history: readonly StockDataPoint[];
 }
 
+type ReplayResults = Partial<Record<PublishMode, ReplayResult>>;
+
 const noObservations: readonly StockDataPoint[] = [];
+const noResults: ReplayResults = {};
 
 function App() {
   const { theme, toggleTheme } = useTheme();
@@ -38,6 +43,9 @@ function App() {
     interval: 'daily',
     mode: 'history',
   });
+  const [results, setResults] = useState<
+    Partial<Record<ChartView, ReplayResults>>
+  >({});
   const [view, setView] = useState<ChartView>('candles');
   const [previous, setPrevious] = useState<Prices | null>(null);
   const [tablePin, setTablePin] = useState<{
@@ -73,6 +81,16 @@ function App() {
       : undefined;
   if (tablePin && !activePin) setTablePin(null);
 
+  const recordResult = useCallback(
+    (mode: PublishMode, result: ReplayResult) => {
+      setResults((previous) => ({
+        ...previous,
+        [view]: { ...previous[view], [mode]: result },
+      }));
+    },
+    [view]
+  );
+
   function select(next: Selection) {
     if (
       next.symbol === symbol &&
@@ -82,6 +100,7 @@ function App() {
       return;
     }
     setPrevious(!live && (quote.length || history.length) ? displayed : null);
+    if (next.symbol !== symbol) setResults({});
     setSelection(next);
   }
 
@@ -162,6 +181,8 @@ function App() {
     >
       <PriceWorkspace
         liveSymbol={live ? symbol : null}
+        results={results[view] ?? noResults}
+        onResult={recordResult}
         history={historicalContent}
         controls={{
           mode,

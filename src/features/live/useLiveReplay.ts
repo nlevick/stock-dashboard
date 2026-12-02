@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import type { ChartView } from '@/components/CandlestickChart/ChartControls/ChartControls';
 import type { InstrumentSymbol } from '@/data/instruments';
 import { useStockData } from '@/hooks/useStockData';
 import { fetchStockSnapshot } from '@/services/stockApi';
@@ -8,6 +9,7 @@ import { fetchStockSnapshot } from '@/services/stockApi';
 import { createCandlePublisher, type PublishMode } from './candlePublisher';
 import type { CandleSnapshot } from './candleSeries';
 import { prepareReplay, toObservation } from './replayChartData';
+import { measureReplay, type ReplayResult } from './replayMetrics';
 import { replayTicks } from './tickReplay';
 
 const PROGRESS_INTERVAL_MS = 100;
@@ -26,13 +28,18 @@ interface ActiveReplay {
   mode: PublishMode;
   transport: ReturnType<typeof replayTicks>;
   publisher: ReturnType<typeof createCandlePublisher>;
+  measurement: ReturnType<typeof measureReplay>;
   finish: () => void;
   received: number;
   committedSnapshot: ReplaySnapshot | null;
   publishedAll: boolean;
 }
 
-export function useLiveReplay(symbol: InstrumentSymbol | null) {
+export function useLiveReplay(
+  symbol: InstrumentSymbol | null,
+  view: ChartView,
+  onResult: (mode: PublishMode, result: ReplayResult) => void
+) {
   const seedRequest = useStockData(symbol, 'daily', fetchStockSnapshot);
   const observations = seedRequest.stockData?.data;
   const seed = observations?.[observations.length - 1];
@@ -73,6 +80,7 @@ export function useLiveReplay(symbol: InstrumentSymbol | null) {
     activeReplay.current = null;
     run.transport.cancel();
     run.publisher.cancel();
+    run.measurement.stop();
     return run;
   }, []);
 
@@ -108,6 +116,7 @@ export function useLiveReplay(symbol: InstrumentSymbol | null) {
     if (!run || !snapshot) return;
     // The SVG has committed this snapshot. A commit can cover several requests.
     run.committedSnapshot = snapshot;
+    run.measurement.recordChartCommit(snapshot.ticks);
     if (run.publishedAll) run.finish();
   }, [snapshot]);
 
@@ -122,21 +131,24 @@ export function useLiveReplay(symbol: InstrumentSymbol | null) {
       });
       let lastProgressAt = -Infinity;
 
+      const measurement = measureReplay(prepared.trace.length);
       const publisher = createCandlePublisher(
         mode,
         prepared.initial,
         (candles) => {
+          measurement.recordPublish();
           setSnapshot({ candles, ticks: run.received });
         }
       );
       const transport = replayTicks(
         prepared.trace,
-        (tick, deliveredAt) => {
+        (tick, deliveredAt, lagMs) => {
           if (document.hidden) {
             interrupt();
             return;
           }
           run.received += 1;
+          measurement.recordTick(deliveredAt, lagMs);
           publisher.accept(tick);
           if (deliveredAt - lastProgressAt >= PROGRESS_INTERVAL_MS) {
             lastProgressAt = deliveredAt;
@@ -153,14 +165,18 @@ export function useLiveReplay(symbol: InstrumentSymbol | null) {
         mode,
         transport,
         publisher,
+        measurement,
         finish() {
-          if ((run.committedSnapshot?.ticks ?? 0) < run.received) return;
+          if (measurement.committedTicks < run.received) return;
           if (document.hidden) {
             interrupt();
             return;
           }
           activeReplay.current = null;
+          const result = measurement.finish();
           setPlayback({ activeMode: null });
+          onResult(mode, result);
+          console.info('Replay benchmark', { symbol, mode, view, ...result });
         },
         received: 0,
         committedSnapshot: null,
@@ -168,7 +184,7 @@ export function useLiveReplay(symbol: InstrumentSymbol | null) {
       };
       activeReplay.current = run;
     },
-    [prepared, interrupt, symbol]
+    [prepared, interrupt, onResult, symbol, view]
   );
 
   const togglePlayback = useCallback(

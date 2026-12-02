@@ -6,6 +6,22 @@ import { Button } from '@/components/ui/Button/Button';
 import { formatShareCount } from '@/utils/stockFormatting';
 
 import type { PublishMode } from './candlePublisher';
+import type { ReplayResult } from './replayMetrics';
+
+const decimal = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+}).format;
+const metrics = [
+  ['Replay duration', 'elapsedMs', (ms: number) => `${decimal(ms / 1_000)} s`],
+  ['Chart update requests', 'publishes', formatShareCount],
+  [
+    'Tick-to-chart latency (p95)',
+    'p95TickToChartMs',
+    (ms: number) => `${decimal(ms)} ms`,
+    'Time from tick receipt to the React chart commit that first includes it, at the 95th percentile.',
+  ],
+] as const;
 
 const modes = [
   { mode: 'tick', label: 'Unbatched' },
@@ -13,12 +29,14 @@ const modes = [
 ] as const;
 
 export const BenchmarkPanel = memo(function BenchmarkPanel({
+  results,
   activeMode,
   progress,
   totalTicks,
   message,
   onPlayback,
 }: {
+  results: Partial<Record<PublishMode, ReplayResult>>;
   activeMode: PublishMode | null;
   progress: number;
   totalTicks: number;
@@ -32,8 +50,8 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
       className="benchmark table-panel glass-panel"
       aria-labelledby={heading}
     >
-      <h2 id={heading}>Replay</h2>
-      <table aria-label="Replay progress by mode">
+      <h2 id={heading}>Replay benchmark</h2>
+      <table aria-label="Replay results by mode">
         <thead>
           <tr>
             <th scope="col">Metric</th>
@@ -65,24 +83,54 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
             <th scope="row">Ticks received</th>
             {modes.map(({ mode }) => {
               const active = mode === activeMode;
+              const ticks = active ? progress : results[mode]?.ticks;
+              const expectedTicks = active
+                ? totalTicks
+                : results[mode]?.expectedTicks;
               return (
                 <td
                   key={mode}
-                  data-empty={!active || undefined}
-                  aria-label={active ? undefined : 'No active run'}
+                  data-empty={ticks == null || undefined}
+                  aria-label={ticks == null ? 'No completed run' : undefined}
                 >
-                  {!active ? (
+                  {ticks == null || expectedTicks == null ? (
                     '—'
                   ) : (
                     <>
-                      {formatShareCount(progress)}/<wbr />
-                      {formatShareCount(totalTicks)}
+                      {formatShareCount(ticks)}/<wbr />
+                      {formatShareCount(expectedTicks)}
                     </>
                   )}
                 </td>
               );
             })}
           </tr>
+          {metrics.map(([label, metric, format, description]) => (
+            <tr key={metric}>
+              <th scope="row" title={description}>
+                {label}
+              </th>
+              {modes.map(({ mode }) => {
+                const active = mode === activeMode;
+                const result = active ? undefined : results[mode];
+                const value = result?.[metric];
+                const emptyLabel = active
+                  ? 'Run in progress'
+                  : result
+                    ? 'Unavailable'
+                    : 'No completed run';
+                return (
+                  <td
+                    key={mode}
+                    data-empty={value == null || undefined}
+                    aria-label={value == null ? emptyLabel : undefined}
+                  >
+                    {value == null ? '—' : format(value)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
         </tbody>
       </table>
       <p className="benchmark-status" role="status">
