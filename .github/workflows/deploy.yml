@@ -34,6 +34,10 @@ jobs:
         run: npm exec -- vitest run
       - name: Build
         run: npm run build
+      - name: Refresh historical prices
+        env:
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+        run: node scripts/refresh-history.ts dist/data
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

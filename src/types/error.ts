@@ -7,11 +7,11 @@ export type StockApiErrorCode =
   | 'HTTP_ERROR';
 
 export class StockApiError extends Error {
-  constructor(
-    public readonly code: StockApiErrorCode,
-    message: string
-  ) {
+  readonly code: StockApiErrorCode;
+
+  constructor(code: StockApiErrorCode, message: string) {
     super(message);
+    this.code = code;
     this.name = 'StockApiError';
   }
 }

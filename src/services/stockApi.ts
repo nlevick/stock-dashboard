@@ -1,24 +1,24 @@
 import { getCache, setCache } from '@/services/cache';
 import { isStockDataPoint, parseStockData } from '@/services/parseStockData';
+import {
+  ALPHA_VANTAGE_URL,
+  OBSERVATION_LIMIT,
+  REQUEST_SPACING_MS,
+  STOCK_SERIES,
+} from '@/services/stockSeries';
 import { StockApiError } from '@/types/error';
 import type { StockData, StockInterval } from '@/types/stock';
 
-const BASE_URL = 'https://www.alphavantage.co/query';
-const OBSERVATION_LIMIT = 100;
-const REQUEST_SPACING_MS = 1_050;
-const series = {
-  daily: { endpoint: 'TIME_SERIES_DAILY', responseKey: 'Time Series (Daily)' },
-  weekly: { endpoint: 'TIME_SERIES_WEEKLY', responseKey: 'Weekly Time Series' },
-};
 let nextRequestAt = 0;
 
-export const fetchStockSnapshot = async (
+async function fetchStockSnapshot(
+  directory: string,
   symbol: string,
   interval: StockInterval,
   signal?: AbortSignal
-): Promise<StockData> => {
-  const { responseKey } = series[interval];
-  const url = `${import.meta.env.BASE_URL}data/${encodeURIComponent(symbol)}-${interval}.json`;
+): Promise<StockData> {
+  const { responseKey } = STOCK_SERIES[interval];
+  const url = `${import.meta.env.BASE_URL}${directory}/${encodeURIComponent(symbol)}-${interval}.json`;
   const snapshot = await fetchStockJson(url, signal);
   const data = parseStockData(
     isRecord(snapshot) ? snapshot[responseKey] : undefined
@@ -27,16 +27,25 @@ export const fetchStockSnapshot = async (
     throw new StockApiError('PARSE_ERROR', 'Historical snapshot is empty');
   }
   return { symbol, data };
-};
+}
+
+export function fetchReplaySnapshot(
+  symbol: string,
+  _interval: StockInterval,
+  signal?: AbortSignal
+): Promise<StockData> {
+  return fetchStockSnapshot('data/replay', symbol, 'daily', signal);
+}
 
 export const fetchStockData = async (
   symbol: string,
   interval: StockInterval = 'daily',
   signal?: AbortSignal
 ): Promise<StockData> => {
-  if (import.meta.env.PROD) return fetchStockSnapshot(symbol, interval, signal);
+  if (import.meta.env.PROD)
+    return fetchStockSnapshot('data', symbol, interval, signal);
 
-  const { endpoint, responseKey } = series[interval];
+  const { endpoint, responseKey } = STOCK_SERIES[interval];
   const date = new Date().toISOString().slice(0, 10);
   const cacheKey =
     interval === 'daily'
@@ -72,7 +81,7 @@ export const fetchStockData = async (
   }
   signal?.throwIfAborted();
   nextRequestAt = performance.now() + REQUEST_SPACING_MS;
-  const json = await fetchStockJson(`${BASE_URL}?${params}`, signal);
+  const json = await fetchStockJson(`${ALPHA_VANTAGE_URL}?${params}`, signal);
 
   if (!isRecord(json)) {
     throw new StockApiError('PARSE_ERROR', 'Unexpected API response shape');

@@ -12,8 +12,6 @@ I built it as a small, rate-limited API dashboard. Sort and scroll the price his
 
 Trades can arrive faster than the screen refreshes. I built a replay to compare requesting a chart update for every tick with batching updates by animation frame. Each run delivers the same burst of 12,000 simulated ticks over six seconds of simulated time. Every tick contributes to its one-second candle.
 
-Simulated live fetches the selected ticker’s bundled daily JSON snapshot in both development and production. It takes the latest close as the starting price, then generates, replays, and aggregates the ticks in the browser. History uses Alpha Vantage in development and bundled snapshots in production. The production build can run entirely on static hosting.
-
 In the IBIT benchmark, batching cut chart update requests by **98.4%** and produced the same final candles. The tradeoff is a longer wait for each tick to show up in the chart.
 
 In the local preview, choose SPY or IBIT and select **Simulated live**. Use **Unbatched** and **Batched** under **Replay benchmark** to compare the two modes.

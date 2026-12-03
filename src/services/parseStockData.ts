@@ -1,4 +1,4 @@
-import { StockApiError } from '@/types/error';
+import { StockApiError } from '../types/error.ts';
 import type { StockDataPoint } from '@/types/stock';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;

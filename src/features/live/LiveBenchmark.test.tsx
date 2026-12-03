@@ -11,13 +11,13 @@ import {
 import { afterEach, expect, it, vi } from 'vitest';
 
 import App from '@/App/App';
-import { fetchStockData, fetchStockSnapshot } from '@/services/stockApi';
+import { fetchReplaySnapshot, fetchStockData } from '@/services/stockApi';
 
 import { createTickTrace } from './tickReplay';
 
 vi.mock('@/services/stockApi', () => ({
   fetchStockData: vi.fn(),
-  fetchStockSnapshot: vi.fn(),
+  fetchReplaySnapshot: vi.fn(),
 }));
 
 vi.mock('./replayChartData', async (importOriginal) => {
@@ -63,7 +63,7 @@ async function openReplay() {
       },
     ],
   };
-  vi.mocked(fetchStockSnapshot).mockImplementation(async (symbol) => ({
+  vi.mocked(fetchReplaySnapshot).mockImplementation(async (symbol) => ({
     ...fixture,
     symbol,
   }));

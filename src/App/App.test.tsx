@@ -9,14 +9,14 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { fetchStockData, fetchStockSnapshot } from '@/services/stockApi';
+import { fetchReplaySnapshot, fetchStockData } from '@/services/stockApi';
 import type { StockData } from '@/types/stock';
 
 import App from './App';
 
 vi.mock('@/services/stockApi', () => ({
   fetchStockData: vi.fn(),
-  fetchStockSnapshot: vi.fn(),
+  fetchReplaySnapshot: vi.fn(),
 }));
 
 afterEach(() => {
@@ -219,7 +219,7 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   vi.mocked(fetchStockData).mockImplementation(async (symbol, interval) =>
     snapshot(symbol, interval)
   );
-  vi.mocked(fetchStockSnapshot).mockImplementation(async (symbol) =>
+  vi.mocked(fetchReplaySnapshot).mockImplementation(async (symbol) =>
     snapshot(symbol)
   );
 

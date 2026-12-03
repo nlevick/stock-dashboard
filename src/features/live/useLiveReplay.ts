@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 import type { ChartView } from '@/components/CandlestickChart/ChartControls/ChartControls';
 import type { InstrumentSymbol } from '@/data/instruments';
 import { useStockData } from '@/hooks/useStockData';
-import { fetchStockSnapshot } from '@/services/stockApi';
+import { fetchReplaySnapshot } from '@/services/stockApi';
 
 import { createCandlePublisher, type PublishMode } from './candlePublisher';
 import type { CandleSnapshot } from './candleSeries';
@@ -40,7 +40,7 @@ export function useLiveReplay(
   view: ChartView,
   onResult: (mode: PublishMode, result: ReplayResult) => void
 ) {
-  const seedRequest = useStockData(symbol, 'daily', fetchStockSnapshot);
+  const seedRequest = useStockData(symbol, 'daily', fetchReplaySnapshot);
   const observations = seedRequest.stockData?.data;
   const seed = observations?.[observations.length - 1];
   const closeCents = seed ? Math.round(seed.close * 100) : 0;

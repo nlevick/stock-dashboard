@@ -8,8 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.config.{js,ts}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.config.{js,ts}\""
+    "format": "prettier --write \"{src,scripts}/**/*.{ts,tsx,css}\" \"*.config.{js,ts}\"",
+    "format:check": "prettier --check \"{src,scripts}/**/*.{ts,tsx,css}\" \"*.config.{js,ts}\""
   },
   "dependencies": {
     "d3": "7.9.0",

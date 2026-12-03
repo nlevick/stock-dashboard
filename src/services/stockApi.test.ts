@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { instruments } from '@/data/instruments';
-import { fetchStockData, fetchStockSnapshot } from '@/services/stockApi';
+import { fetchReplaySnapshot, fetchStockData } from '@/services/stockApi';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -97,7 +97,7 @@ it('loads a production snapshot from the Pages base path', async () => {
   );
 });
 
-it('uses the bundled daily close for either replay ticker from the Pages base path without a key', async () => {
+it('uses the fixed replay close for either ticker from the Pages base path without a key', async () => {
   vi.stubEnv('PROD', false);
   vi.stubEnv('BASE_URL', '/stock-dashboard/');
   vi.stubEnv('VITE_ALPHA_VANTAGE_KEY', undefined);
@@ -107,7 +107,7 @@ it('uses the bundled daily close for either replay ticker from the Pages base pa
       const filename = String(url).split('/').pop();
       return new Response(
         readFileSync(
-          new URL(`../../public/data/${filename}`, import.meta.url),
+          new URL(`../../public/data/replay/${filename}`, import.meta.url),
           'utf8'
         )
       );
@@ -119,14 +119,14 @@ it('uses the bundled daily close for either replay ticker from the Pages base pa
     ['IBIT', 33.02],
   ] as const) {
     const signal = new AbortController().signal;
-    const snapshot = await fetchStockSnapshot(symbol, 'daily', signal);
+    const snapshot = await fetchReplaySnapshot(symbol, 'daily', signal);
     expect(snapshot.symbol).toBe(symbol);
     expect(snapshot.data[snapshot.data.length - 1]).toMatchObject({
       date: '2026-11-20',
       close,
     });
     expect(fetch).toHaveBeenLastCalledWith(
-      `/stock-dashboard/data/${symbol}-daily.json`,
+      `/stock-dashboard/data/replay/${symbol}-daily.json`,
       { signal }
     );
   }

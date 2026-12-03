@@ -51,10 +51,13 @@ dashboard starts in dark mode and the header button switches themes.
   apart within the running app.
 - **History in production.** The build includes four [snapshot files](../../public/data)
   for daily and weekly history. The app fetches them under the configured base
-  path on static hosting.
+  path on static hosting. The Pages workflow refreshes the four build copies
+  using Alpha Vantage before it uploads the site.
+  [Pages workflow](../../.github/workflows/deploy.yml)
 - **Simulated live.** In both environments, the replay fetches the selected
-  ticker’s bundled daily JSON snapshot over HTTP. The browser uses the latest
-  close as the starting price for a repeatable tick sequence.
+  ticker’s [fixed November 20, 2026 snapshot](../../public/data/replay) over
+  HTTP. The browser uses that close as the starting price for a repeatable
+  tick sequence, independent of history refreshes.
   Simulated timestamps set a target of 2,000 ticks per second, and a
   `MessageChannel` delivers each tick in its own browser task.
   [Snapshot loader](../services/stockApi.ts) ·
@@ -86,8 +89,8 @@ dashboard starts in dark mode and the header button switches themes.
   crosshair in SVG. A band scale spaces observations evenly across market
   closures. The history chart shows up to 100 observations, and the three
   price views share the same scales.
-- **Replay.** Each run starts with 250 synthetic candles. The last of those
-  candles closes at the price from the ticker’s daily snapshot. Both replay
+- **Replay.** Each run starts with 250 synthetic candles. The last closes at
+  the price from the ticker’s fixed replay snapshot. Both replay
   modes build one-second candles from tick timestamps. The series holds up to
   250 candles and tracks the open candle separately. The chart shows the
   latest 30. Unbatched requests an update on every tick. Batched requests at
