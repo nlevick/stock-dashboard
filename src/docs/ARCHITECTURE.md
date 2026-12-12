@@ -89,21 +89,6 @@ dashboard starts in dark mode and the header button switches themes.
   crosshair in SVG. A band scale spaces observations evenly across market
   closures. The history chart shows up to 100 observations, and the three
   price views share the same scales.
-- **Replay.** Each run starts with 250 synthetic candles. The last closes at
-  the price from the ticker’s fixed replay snapshot. Both replay
-  modes build one-second candles from tick timestamps. The series holds up to
-  250 candles and tracks the open candle separately. The chart shows the
-  latest 30. Unbatched requests an update on every tick. Batched requests at
-  most one per animation frame.
-  [Candle series](../features/live/candleSeries.ts) ·
-  [Candle publisher](../features/live/candlePublisher.ts)
-- **Benchmark.** React can combine several chart update requests in one
-  commit. Tick-to-chart latency measures from tick receipt to the first
-  React commit that includes it, before the browser paints. The benchmark
-  keeps the latest completed result for each mode and chart style, and the
-  browser console logs additional timings. Changing the ticker clears the results.
-  [Replay metrics](../features/live/replayMetrics.ts) ·
-  [Replay hook](../features/live/useLiveReplay.ts)
 - **Inspection.** The chart converts pointer position into the nearest
   observation using D3's `bisectCenter`. A touch selection stays visible
   after release. Keyboard navigation updates the same readout and publishes
@@ -126,6 +111,61 @@ dashboard starts in dark mode and the header button switches themes.
   and chart readout, increases key control sizes for coarse pointers, and
   gives keyboard focus a visible outline. The semantic table exposes the same
   observations and reports the active sort.
+
+## Replay benchmark
+
+**Compare** replays the same 12,000 trades twice, always in the same order. **Per trade**
+publishes a chart snapshot after every trade. After React commits the final
+snapshot, the chart holds for one second. The [replay hook](../features/live/useLiveReplay.ts)
+resets the chart to the same starting state before starting the second clock.
+**Per refresh** processes every trade but schedules at most one
+[publication](../features/live/candlePublisher.ts) per animation frame.
+
+### What the chart shows
+
+The time axis reserves 12 one-second candles before **Replay start** and six
+measured seconds after it. The synthetic lead-in ends at the snapshot close.
+The price tag follows the forming candle while the quote and default **Last
+close** readout follow completed seconds. At the end of a pass the readout
+includes the final candle, even though no later trade arrives to close it.
+
+**Cancel** works during either pass or the pause. It keeps the last committed
+chart and discards the unfinished comparison. Hiding the tab, switching chart
+styles, leaving Simulated live or changing tickers also interrupts playback.
+Returning to the tab never resumes it. The dashboard keeps one completed pair
+per chart style. Starting again clears that style’s pair. Changing tickers
+clears all pairs.
+
+### How to read a comparison
+
+The [metrics collector](../features/live/replayMetrics.ts) tracks each pass
+separately. The table samples live counts at most once every 100 ms and
+replaces them with final totals after the last chart commit.
+
+- **Replay duration** runs from the start of a pass through its last chart
+  commit. It excludes the pause. Six seconds of simulated time can take
+  longer to process.
+- **Chart update requests** records how many snapshots the publisher sends to React. **React commits**
+  counts how often the committed chart advances to a new tick count. If
+  React combines several requests, they contribute one commit. Neither
+  count measures browser paints or CPU time.
+- **Tick-to-chart latency (p95)** is the 95th percentile of the time from
+  receipt of each trade to the first React chart commit that includes it.
+  Trades in one commit share an end time but can have different arrival
+  times. This excludes delivery delays before receipt and the wait for
+  paint after the commit.
+
+The [benchmark panel](../features/live/BenchmarkPanel.tsx) checks both tick
+totals and the six expected candle timestamps. It [compares](../features/live/candleSeries.ts)
+each candle’s open, high, low, close and volume across passes, excluding the
+lead-in. Missing trades or mismatched candles suppress the summary.
+
+The highlighted row compares React commits. The percentage uses the
+Per trade count as its baseline. A tie or zero baseline gets a text result.
+Latency can move in either direction or stay the same. Each comparison
+describes one fixed-order pair on that browser and device. For repeatable
+checks, use the production preview, keep the ticker and chart style fixed,
+and record the browser, device and number of pairs alongside any results.
 
 ## Tests
 

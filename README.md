@@ -10,18 +10,14 @@ I built it as a small, rate-limited API dashboard. Sort and scroll the price his
 
 ## Simulated live
 
-Trades can arrive faster than the screen refreshes. I built a replay to compare requesting a chart update for every tick with batching updates by animation frame. Each run delivers the same burst of 12,000 simulated ticks over six seconds of simulated time. Every tick contributes to its one-second candle.
+Can React update the chart less often and still produce identical candles? Choose SPY or IBIT, open **Simulated live**, and select **Compare**. Keep the tab visible while the dashboard replays the same 12,000 simulated trades twice.
 
-In the IBIT benchmark, batching cut chart update requests by **98.4%** and produced the same final candles. The tradeoff is a longer wait for each tick to show up in the chart.
+1. **Per trade** requests a chart update after every trade.
+2. After a one-second pause, the chart resets. **Per refresh** groups trades into at most one update request per animation frame.
 
-In the local preview, choose SPY or IBIT and select **Simulated live**. Use **Unbatched** and **Batched** under **Replay benchmark** to compare the two modes.
+Both passes start with the same 12 candles to the left of **Replay start**. Every trade contributes to one of the six one-second candles on the right. **Cancel** stops the comparison and keeps the last chart on screen. Select **Compare** to start both passes again.
 
-<details>
-<summary>Benchmark notes</summary>
-
-Across five runs per mode on the IBIT candlestick chart, the median went from 12,000 to 193 chart update requests. The median p95 time from tick receipt to chart commit rose from 0.6 ms to 34.5 ms. I kept the tab in the foreground, warmed up each mode once, and alternated which ran first.
-
-</details>
+The summary shows how the **React commits** count changed only if both passes processed every trade and all six candles match. React can combine several requests into one commit. Check **Tick-to-chart latency (p95)** separately. Fewer commits can come with higher, lower or similar latency.
 
 ## Run locally
 
