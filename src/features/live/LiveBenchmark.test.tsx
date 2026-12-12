@@ -115,13 +115,13 @@ it.each(['tick', 'frame'])(
     const { advance } = await openReplay(2);
     const quote = screen.getByRole('group', { name: 'Simulated quote' });
     const chart = screen.getByRole('group', { name: 'Inspected observation' });
-    const initial = chart.textContent;
     click('Compare');
     if (mode === 'frame') {
       advance(1600);
       advance(1000);
     }
 
+    const initial = chart.textContent;
     advance(750);
     expect(chart.textContent).toBe(initial);
     expect(quote.textContent).toContain('$689.81');
@@ -141,7 +141,10 @@ it.each(['tick', 'frame'])(
 const button = (name: string) => screen.getByRole('button', { name });
 const click = (name: string) => fireEvent.click(button(name));
 const readout = () =>
-  screen.getByRole('group', { name: 'Inspected observation' }).textContent;
+  within(screen.getByRole('group', { name: 'Inspected observation' }))
+    .getAllByRole('definition')
+    .map((item) => item.textContent)
+    .join(' ');
 const column = (index: number) =>
   within(screen.getByRole('table', { name: 'Replay results by mode' }))
     .getAllByRole('row')

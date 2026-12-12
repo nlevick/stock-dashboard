@@ -419,3 +419,43 @@ it('keeps keyboard inspection and SVG marks by replay timestamp until eviction',
   expect(chart.querySelector('.chart-crosshair')).toBeNull();
   expect(chart.contains(firstMark)).toBe(false);
 });
+
+it('keeps the forming price separate from Last close and inspected values', () => {
+  const [earlier, closed, forming] = observations.map((item, i) => ({
+    ...item,
+    date: new Date((i - 1) * 1000).toISOString(),
+  }));
+  const { rerender } = render(
+    <CandlestickChart
+      interval="live"
+      view="line"
+      data={[earlier, closed, forming]}
+      defaultObservation={closed}
+      running
+    />
+  );
+  const chart = screen.getByRole('img');
+  const readout = within(
+    screen.getByRole('group', { name: 'Inspected observation' })
+  );
+  expect(readout.getByText('Last close').nextElementSibling?.textContent).toBe(
+    '$14.00'
+  );
+  expect(chart.querySelector('.chart-price-tag')?.textContent).toBe('$15.00');
+  fireEvent.keyDown(chart, { key: 'ArrowLeft' });
+  expect(readout.getByText('−0:01')).toBeTruthy();
+  fireEvent.keyDown(chart, { key: 'End' });
+  expect(readout.getByText('Close').nextElementSibling?.textContent).toBe(
+    '$15.00'
+  );
+  fireEvent.keyDown(chart, { key: 'Home' });
+  expect(readout.getByText('Close').nextElementSibling?.textContent).toBe(
+    '$12.00'
+  );
+  const latest = { ...forming, close: 16 };
+  rerender(<CandlestickChart interval="live" view="line" data={[latest]} />);
+  expect(chart.querySelector('.chart-price-tag')?.textContent).toBe('$16.00');
+  expect(readout.getByText('Close').nextElementSibling?.textContent).toBe(
+    '$16.00'
+  );
+});

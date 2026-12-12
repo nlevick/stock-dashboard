@@ -67,6 +67,9 @@ export function PriceWorkspace({
             key={liveSymbol}
             data={data}
             defaultObservation={readout}
+            running={
+              playback.activeMode === 'tick' || playback.activeMode === 'frame'
+            }
             interval="live"
             view={view}
             loading={seedRequest.loading}

@@ -27,6 +27,7 @@ interface CandlestickChartProps {
   defaultObservation?: StockDataPoint;
   interval: ChartSource;
   view: ChartView;
+  running?: boolean;
   loading?: boolean;
   status?: ReactNode;
   // A new object represents a new table activation, even for the same date.
@@ -56,9 +57,11 @@ const MIN_CHART_HEIGHT = 120;
 const ChartReadout = memo(function ChartReadout({
   observation,
   live,
+  lastClose,
 }: {
   observation?: StockDataPoint;
   live: boolean;
+  lastClose: boolean;
 }) {
   const readoutTime = observation
     ? live
@@ -86,7 +89,7 @@ const ChartReadout = memo(function ChartReadout({
         {observationFields.map(({ label, key, format }) => (
           <Statistic
             key={key}
-            label={label}
+            label={lastClose && key === 'close' ? 'Last close' : label}
             value={observation ? format(observation[key]) : '—'}
           />
         ))}
@@ -100,6 +103,7 @@ export function CandlestickChart({
   defaultObservation,
   interval,
   view,
+  running = false,
   loading = false,
   status,
   tablePin,
@@ -124,8 +128,8 @@ export function CandlestickChart({
     setObservationSelection(null);
   }
   const model = useMemo(
-    () => buildChartModel(data, width, height),
-    [data, width, height]
+    () => buildChartModel(data, width, height, live),
+    [data, width, height, live]
   );
   const hasData = data.length > 0;
   const latestObservation = data[data.length - 1];
@@ -135,6 +139,9 @@ export function CandlestickChart({
     : -1;
   const selectedObservation =
     selectedIndex === -1 ? undefined : data[selectedIndex];
+
+  const displayed =
+    selectedObservation ?? defaultObservation ?? latestObservation;
 
   useLayoutEffect(() => {
     const chart = chartRef.current;
@@ -198,7 +205,8 @@ export function CandlestickChart({
 
   function handleChartKeyDown(event: KeyboardEvent<SVGSVGElement>) {
     if (!hasData) return;
-    const previous = selectedIndex < 0 ? data.length - 1 : selectedIndex;
+    const current = data.findIndex(({ date }) => date === displayed.date);
+    const previous = current < 0 ? data.length - 1 : current;
     let index: number;
 
     switch (event.key) {
@@ -225,10 +233,9 @@ export function CandlestickChart({
   return (
     <>
       <ChartReadout
-        observation={
-          selectedObservation ?? defaultObservation ?? latestObservation
-        }
+        observation={displayed}
         live={live}
+        lastClose={live && running && !selectedObservation}
       />
       <p className="visually-hidden" role="status" aria-atomic="true">
         {observationSelection?.announcement}

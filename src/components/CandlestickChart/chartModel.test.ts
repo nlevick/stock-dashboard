@@ -54,3 +54,24 @@ it('fits a resized plot and spaces neighboring trading sessions evenly across a 
     expect(mondayX - fridayX).toBeCloseTo(tuesdayX - mondayX);
   }
 });
+
+it('reserves the measured replay window without making future slots inspectable', () => {
+  const data = Array.from({ length: 18 }, (_, i) => ({
+    ...flat,
+    date: new Date((i - 12) * 1000).toISOString(),
+  }));
+  const full = buildChartModel(data, 640, 284, true);
+  for (const count of [12, 13, 17, 18]) {
+    const model = buildChartModel(data.slice(0, count), 640, 284, true);
+    expect(model.replayStart).toBe(full.replayStart);
+    expect(model.center(data[11].date)).toBeLessThan(model.replayStart!);
+    expect(model.center(data[12].date)).toBeGreaterThan(model.replayStart!);
+    expect(model.indexAt(model.plot.right)).toBe(count - 1);
+    expect(model.indexAt(0)).toBe(0);
+  }
+  const history = buildChartModel(data.slice(0, 12), 640);
+  expect(history.replayStart).toBeUndefined();
+  expect(history.center(data[11].date)).toBeGreaterThan(
+    full.center(data[11].date)
+  );
+});

@@ -77,7 +77,7 @@
 .stock-chart {
   display: block;
   width: 100%;
-  height: clamp(8.875rem, calc(100dvh - 36.5rem), 22rem);
+  height: clamp(16rem, calc(100dvh - 33rem), 24rem);
   cursor: crosshair;
   touch-action: pan-y;
 }
@@ -135,7 +135,7 @@
   }
 
   .stock-chart {
-    height: clamp(8.75rem, calc(100dvh - 44rem), 17rem);
+    height: clamp(13rem, calc(100dvh - 37rem), 18rem);
   }
 }
 
@@ -163,4 +163,19 @@
   .chart-readout dd {
     font-size: 0.75rem;
   }
+}
+
+.chart-replay-start {
+  stroke: var(--text-secondary);
+  stroke-dasharray: 4 4;
+}
+.chart-price-tag {
+  fill: var(--chart-up);
+}
+.chart-price-tag[data-direction='down'] {
+  fill: var(--chart-down);
+}
+.chart-price-tag text {
+  fill: var(--bg-primary);
+  font-weight: 600;
 }

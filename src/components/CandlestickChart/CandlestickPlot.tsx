@@ -68,6 +68,8 @@ export function CandlestickPlot({
     model;
   const priceMarkClass = view === 'bars' ? 'chart-bar' : 'chart-candle';
   const firstObservation = data[0];
+  const latest = interval === 'live' ? data[data.length - 1] : undefined;
+  const tagY = latest ? price(latest.close) : undefined;
 
   return (
     <svg
@@ -85,6 +87,20 @@ export function CandlestickPlot({
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerLeave}
     >
+      {model.replayStart !== undefined && (
+        <>
+          <line
+            className="chart-replay-start"
+            x1={model.replayStart}
+            x2={model.replayStart}
+            y1={20}
+            y2={plot.bottom}
+          />
+          <text x={model.replayStart} y={13} textAnchor="middle">
+            Replay start
+          </text>
+        </>
+      )}
       {price.ticks(height < 175 ? 3 : 5).map((tick) => (
         <g key={tick}>
           <line
@@ -94,11 +110,25 @@ export function CandlestickPlot({
             y1={price(tick)}
             y2={price(tick)}
           />
-          <text x={plot.right + 7} y={price(tick)} dominantBaseline="middle">
-            {formatPrice(tick)}
-          </text>
+          {(tagY === undefined || Math.abs(price(tick) - tagY) > 20) && (
+            <text x={plot.right + 7} y={price(tick)} dominantBaseline="middle">
+              {formatPrice(tick)}
+            </text>
+          )}
         </g>
       ))}
+      {latest && tagY !== undefined && (
+        <g
+          className="chart-price-tag"
+          data-direction={latest.close < latest.open ? 'down' : 'up'}
+          transform={`translate(${plot.right + 4},${tagY})`}
+        >
+          <rect y={-10} width={68} height={20} rx={4} />
+          <text x={34} textAnchor="middle" dominantBaseline="middle">
+            {formatPrice(latest.close)}
+          </text>
+        </g>
+      )}
       <g aria-label={volumeLabels[interval]}>
         {data.map(({ date, open, close, volume: shareVolume }) => (
           <rect
@@ -160,13 +190,15 @@ export function CandlestickPlot({
           x={center(date)}
           y={height - 5}
           textAnchor={
-            dateTicks.length === 1
+            interval === 'live' && index === dateTicks.length - 1
               ? 'middle'
-              : index === 0
-                ? 'start'
-                : index === dateTicks.length - 1
-                  ? 'end'
-                  : 'middle'
+              : dateTicks.length === 1
+                ? 'middle'
+                : index === 0
+                  ? 'start'
+                  : index === dateTicks.length - 1
+                    ? 'end'
+                    : 'middle'
           }
         >
           {interval === 'live'

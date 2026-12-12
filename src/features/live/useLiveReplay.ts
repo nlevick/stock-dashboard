@@ -14,7 +14,7 @@ import { replayTicks } from './tickReplay';
 
 const INITIAL_PROGRESS = { ticks: 0, publishes: 0, commits: 0 };
 const PROGRESS_INTERVAL_MS = 100;
-const VISIBLE_CANDLE_LIMIT = 30;
+const PRELUDE_CANDLES = 12;
 
 export type ReplayPair = Record<PublishMode, ReplayResult>;
 
@@ -47,10 +47,11 @@ export function useLiveReplay(
   const observations = seedRequest.stockData?.data;
   const seed = observations?.[observations.length - 1];
   const closeCents = seed ? Math.round(seed.close * 100) : 0;
-  const prepared = useMemo(
-    () => (closeCents > 0 ? prepareReplay(closeCents) : null),
-    [closeCents]
-  );
+  const prepared = useMemo(() => {
+    if (closeCents <= 0) return null;
+    const { trace, initial } = prepareReplay(closeCents);
+    return { trace, initial: initial.slice(-PRELUDE_CANDLES) };
+  }, [closeCents]);
   const [playback, setPlayback] = useState<PlaybackState>({ activeMode: null });
   const [progress, setProgress] = useState(INITIAL_PROGRESS);
   const [snapshot, setSnapshot] = useState<ReplaySnapshot | null>(null);
@@ -67,12 +68,9 @@ export function useLiveReplay(
   const activeReplay = useRef<ActiveReplay | null>(null);
   const closed = snapshot?.candles.closed ?? prepared?.initial;
   const open = snapshot?.candles.open;
-  const visibleClosedCount = open
-    ? VISIBLE_CANDLE_LIMIT - 1
-    : VISIBLE_CANDLE_LIMIT;
   const closedObservations = useMemo(
-    () => closed?.slice(-visibleClosedCount).map(toObservation) ?? [],
-    [closed, visibleClosedCount]
+    () => closed?.map(toObservation) ?? [],
+    [closed]
   );
   const data = useMemo(
     () =>

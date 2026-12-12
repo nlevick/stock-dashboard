@@ -262,7 +262,7 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   ).toBeTruthy();
   const markCount = () =>
     screen.getByRole('img').querySelectorAll('.chart-candle').length;
-  expect(markCount()).toBe(30);
+  expect(markCount()).toBe(12);
   fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
   const firstFrame = frames.length;
   act(() => messages.shift()?.());
@@ -274,7 +274,7 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   await screen.findByRole('group', { name: 'Simulated quote' });
   expect(screen.getByText('$33.02', { selector: '.quote-price' })).toBeTruthy();
   expect(screen.queryByText('$689.81')).toBeNull();
-  expect(markCount()).toBe(30);
+  expect(markCount()).toBe(12);
   expect(
     within(
       screen.getByRole('group', { name: 'Inspected observation' })
