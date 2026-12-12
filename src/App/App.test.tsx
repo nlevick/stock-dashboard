@@ -263,14 +263,14 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   const markCount = () =>
     screen.getByRole('img').querySelectorAll('.chart-candle').length;
   expect(markCount()).toBe(30);
-  fireEvent.click(screen.getByRole('button', { name: 'Run batched replay' }));
-  const firstPublish = frames.length + 1;
+  fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+  const firstFrame = frames.length;
   act(() => messages.shift()?.());
-  expect(frames).toHaveLength(firstPublish);
+  expect(frames).toHaveLength(firstFrame);
 
   fireEvent.click(screen.getByRole('button', { name: 'IBIT' }));
-  expect(cancelFrame).toHaveBeenCalledWith(firstPublish);
-  act(() => frames[firstPublish - 1](16));
+  expect(cancelFrame).toHaveBeenCalledWith(firstFrame);
+  act(() => frames[firstFrame - 1](16));
   await screen.findByRole('group', { name: 'Simulated quote' });
   expect(screen.getByText('$33.02', { selector: '.quote-price' })).toBeTruthy();
   expect(screen.queryByText('$689.81')).toBeNull();
@@ -281,13 +281,13 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
     ).getByText('−0:01')
   ).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Run batched replay' }));
-  const secondPublish = frames.length + 1;
+  fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+  const secondFrame = frames.length;
   act(() => {
     messages.shift()?.();
     messages.shift()?.();
   });
-  expect(frames).toHaveLength(secondPublish);
+  expect(frames).toHaveLength(secondFrame);
   const history = screen.getByRole('button', { name: 'History' });
   history.focus();
   fireEvent.click(history);
@@ -295,8 +295,8 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   expect(
     screen.getByRole('button', { name: '1W', pressed: true })
   ).toBeTruthy();
-  expect(cancelFrame).toHaveBeenCalledWith(secondPublish);
-  act(() => frames[secondPublish - 1](32));
+  expect(cancelFrame).toHaveBeenCalledWith(secondFrame);
+  act(() => frames[secondFrame - 1](32));
 
   async function expectHistoricalPin(date: string, label: string) {
     const row = await screen.findByRole('button', { name: date });

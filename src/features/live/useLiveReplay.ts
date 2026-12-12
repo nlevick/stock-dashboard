@@ -16,9 +16,11 @@ const INITIAL_PROGRESS = { ticks: 0, publishes: 0, commits: 0 };
 const PROGRESS_INTERVAL_MS = 100;
 const VISIBLE_CANDLE_LIMIT = 30;
 
+export type ReplayPair = Record<PublishMode, ReplayResult>;
+
 type PlaybackState =
-  | { activeMode: null; message?: string }
-  | { activeMode: PublishMode; message?: never };
+  | { activeMode: null; message?: string; first?: never }
+  | { activeMode: PublishMode | 'hold'; message?: never; first?: ReplayResult };
 
 interface ReplaySnapshot {
   candles: CandleSnapshot;
@@ -26,7 +28,7 @@ interface ReplaySnapshot {
 }
 
 interface ActiveReplay {
-  mode: PublishMode;
+  timer?: ReturnType<typeof setTimeout>;
   transport: ReturnType<typeof replayTicks>;
   publisher: ReturnType<typeof createCandlePublisher>;
   measurement: ReturnType<typeof measureReplay>;
@@ -39,7 +41,7 @@ interface ActiveReplay {
 export function useLiveReplay(
   symbol: InstrumentSymbol | null,
   view: ChartView,
-  onResult: (mode: PublishMode, result: ReplayResult) => void
+  onResult: (pair?: ReplayPair) => void
 ) {
   const seedRequest = useStockData(symbol, 'daily', fetchReplaySnapshot);
   const observations = seedRequest.stockData?.data;
@@ -55,7 +57,10 @@ export function useLiveReplay(
   const [previousSymbol, setPreviousSymbol] = useState(symbol);
   if (symbol !== previousSymbol) {
     setPreviousSymbol(symbol);
-    setPlayback({ activeMode: null });
+    setPlayback({
+      activeMode: null,
+      message: playback.activeMode ? 'Comparison cancelled.' : undefined,
+    });
     setProgress(INITIAL_PROGRESS);
     setSnapshot(null);
   }
@@ -85,6 +90,7 @@ export function useLiveReplay(
     const run = activeReplay.current;
     if (!run) return;
     activeReplay.current = null;
+    clearTimeout(run.timer);
     run.transport.cancel();
     run.publisher.cancel();
     run.measurement.stop();
@@ -102,7 +108,7 @@ export function useLiveReplay(
   );
 
   const interrupt = useCallback(() => {
-    stopPlayback('Tab hidden. Run the burst again.');
+    stopPlayback('Tab hidden. Comparison cancelled.');
   }, [stopPlayback]);
 
   useLayoutEffect(() => {
@@ -127,29 +133,34 @@ export function useLiveReplay(
     if (run.publishedAll) run.finish();
   }, [snapshot]);
 
-  const start = useCallback(
-    (mode: PublishMode) => {
-      if (!symbol || !prepared || document.hidden) return;
+  const togglePlayback = useCallback(() => {
+    if (activeReplay.current) {
+      stopPlayback('Comparison cancelled.');
+      return;
+    }
+    if (!symbol || !prepared || document.hidden) return;
+    const { trace, initial } = prepared;
+    function startPass(first?: ReplayResult) {
+      const mode = first ? 'frame' : 'tick';
       // React queues state updates. Commit the initial chart before starting the clock.
       flushSync(() => {
         setSnapshot(null);
         setProgress(INITIAL_PROGRESS);
-        setPlayback({ activeMode: mode });
+        if (!first) onResult();
+        setPlayback({ activeMode: mode, first });
       });
       let lastProgressAt = -Infinity;
 
-      const measurement = measureReplay(prepared.trace.length);
-      const publisher = createCandlePublisher(
-        mode,
-        prepared.initial,
-        (candles) => {
-          measurement.recordPublish();
-          setSnapshot({ candles, ticks: run.received });
-        }
-      );
+      const measurement = measureReplay(trace.length);
+      const publisher = createCandlePublisher(mode, initial, (candles) => {
+        if (activeReplay.current !== run) return;
+        measurement.recordPublish();
+        setSnapshot({ candles, ticks: run.received });
+      });
       const transport = replayTicks(
-        prepared.trace,
+        trace,
         (tick, deliveredAt, lagMs) => {
+          if (activeReplay.current !== run) return;
           if (document.hidden) {
             interrupt();
             return;
@@ -173,7 +184,6 @@ export function useLiveReplay(
           })
       );
       const run: ActiveReplay = {
-        mode,
         transport,
         publisher,
         measurement,
@@ -183,24 +193,35 @@ export function useLiveReplay(
             measurement.committedTicks < run.received
           )
             return;
+          if (activeReplay.current !== run) return;
           if (document.hidden) {
             interrupt();
             return;
           }
-          activeReplay.current = null;
           const result = measurement.finish();
-          setPlayback({ activeMode: null });
           // Exclude the synthetic lead-in and include the final, still-open candle.
           const { closed, open } = run.committedSnapshot.candles;
           const candles = closed.filter((candle) => candle.timestamp >= 0);
           if (open) candles.push(open);
-          const last = prepared.trace[prepared.trace.length - 1];
-          onResult(mode, {
+          const last = trace[trace.length - 1];
+          const pass = {
             ...result,
             candles,
             expectedCandles:
               1 + Math.floor(last.timestamp / CANDLE_DURATION_MS),
-          });
+          };
+          if (first) {
+            activeReplay.current = null;
+            setPlayback({ activeMode: null });
+            onResult({ tick: first, frame: pass });
+          } else {
+            setPlayback({ activeMode: 'hold', first: pass });
+            run.timer = setTimeout(() => {
+              if (activeReplay.current !== run) return;
+              if (document.hidden) return interrupt();
+              startPass(pass);
+            }, 1000);
+          }
           console.info('Replay benchmark', { symbol, mode, view, ...result });
         },
         received: 0,
@@ -208,21 +229,9 @@ export function useLiveReplay(
         publishedAll: false,
       };
       activeReplay.current = run;
-    },
-    [prepared, interrupt, onResult, symbol, view]
-  );
-
-  const togglePlayback = useCallback(
-    (mode: PublishMode) => {
-      const run = activeReplay.current;
-      if (!run) {
-        start(mode);
-      } else if (run.mode === mode) {
-        stopPlayback();
-      }
-    },
-    [start, stopPlayback]
-  );
+    }
+    startPass();
+  }, [prepared, interrupt, onResult, symbol, view, stopPlayback]);
 
   return {
     seed,

@@ -12,8 +12,7 @@ import { StockTable } from '@/components/StockTable/StockTable';
 import { SymbolRail } from '@/components/SymbolRail/SymbolRail';
 import { ThemeToggle } from '@/components/ThemeToggle/ThemeToggle';
 import { instruments, type InstrumentSymbol } from '@/data/instruments';
-import type { PublishMode } from '@/features/live/candlePublisher';
-import type { ReplayResult } from '@/features/live/replayMetrics';
+import type { ReplayPair } from '@/features/live/useLiveReplay';
 import { useStockData } from '@/hooks/useStockData';
 import { useTheme } from '@/hooks/useTheme';
 import type { StockDataPoint, StockInterval } from '@/types/stock';
@@ -31,10 +30,7 @@ interface Prices extends Pick<Selection, 'symbol' | 'interval'> {
   history: readonly StockDataPoint[];
 }
 
-type ReplayResults = Partial<Record<PublishMode, ReplayResult>>;
-
 const noObservations: readonly StockDataPoint[] = [];
-const noResults: ReplayResults = {};
 
 function App() {
   const { theme, toggleTheme } = useTheme();
@@ -44,7 +40,7 @@ function App() {
     mode: 'history',
   });
   const [results, setResults] = useState<
-    Partial<Record<ChartView, ReplayResults>>
+    Partial<Record<ChartView, ReplayPair>>
   >({});
   const [view, setView] = useState<ChartView>('candles');
   const [previous, setPrevious] = useState<Prices | null>(null);
@@ -82,10 +78,10 @@ function App() {
   if (tablePin && !activePin) setTablePin(null);
 
   const recordResult = useCallback(
-    (mode: PublishMode, result: ReplayResult) => {
+    (pair?: ReplayPair) => {
       setResults((previous) => ({
         ...previous,
-        [view]: { ...previous[view], [mode]: result },
+        [view]: pair,
       }));
     },
     [view]
@@ -181,7 +177,7 @@ function App() {
     >
       <PriceWorkspace
         liveSymbol={live ? symbol : null}
-        results={results[view] ?? noResults}
+        results={results[view]}
         onResult={recordResult}
         history={historicalContent}
         controls={{

@@ -7,8 +7,9 @@ import { formatShareCount } from '@/utils/stockFormatting';
 
 import { candlesMatch, CANDLE_DURATION_MS } from './candleSeries';
 import type { PublishMode } from './candlePublisher';
+import type { ReplayPair } from './useLiveReplay';
 import type { ReplayResult } from './replayMetrics';
-import { REPLAY_TICK_COUNT, REPLAY_TICKS_PER_SECOND } from './tickReplay';
+import { REPLAY_TICK_COUNT } from './tickReplay';
 
 const decimal = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 1,
@@ -26,8 +27,8 @@ const metrics = [
 ] as const;
 
 const modes = [
-  { mode: 'tick', label: 'Unbatched' },
-  { mode: 'frame', label: 'Batched' },
+  { mode: 'tick', label: 'Per trade' },
+  { mode: 'frame', label: 'Per refresh' },
 ] as const;
 
 function Comparison({
@@ -78,7 +79,7 @@ function Comparison({
       {tick.p95TickToChartMs !== null && frame.p95TickToChartMs !== null && (
         <span>
           Tick-to-chart latency (p95) was {decimal(tick.p95TickToChartMs)} ms
-          unbatched and {decimal(frame.p95TickToChartMs)} ms batched.
+          per trade and {decimal(frame.p95TickToChartMs)} ms per refresh.
         </span>
       )}
     </span>
@@ -86,59 +87,63 @@ function Comparison({
 }
 
 export const BenchmarkPanel = memo(function BenchmarkPanel({
-  results,
+  results: completed,
+  first,
   activeMode,
   progress,
   totalTicks,
-  message,
   onPlayback,
 }: {
-  results: Partial<Record<PublishMode, ReplayResult>>;
-  activeMode: PublishMode | null;
+  results?: ReplayPair;
+  first?: ReplayResult;
+  activeMode: PublishMode | 'hold' | null;
   progress: Pick<ReplayResult, 'ticks' | 'publishes'>;
   totalTicks: number;
-  message?: string;
-  onPlayback: (mode: PublishMode) => void;
+  onPlayback: () => void;
 }) {
   const heading = useId();
+  const results: Partial<ReplayPair> = activeMode
+    ? { tick: first }
+    : (completed ?? {});
+  const phase =
+    activeMode === 'tick'
+      ? 'Per trade running.'
+      : activeMode === 'hold'
+        ? 'Per trade complete. Per refresh starts in one second.'
+        : activeMode === 'frame'
+          ? 'Per refresh running.'
+          : undefined;
 
   return (
     <section
       className="benchmark table-panel glass-panel"
       aria-labelledby={heading}
     >
-      <h2 id={heading}>Replay benchmark</h2>
+      <div className="benchmark-heading">
+        <h2 id={heading}>Replay benchmark</h2>
+        <Button
+          className="benchmark-playback"
+          disabled={!totalTicks}
+          onClick={onPlayback}
+        >
+          {activeMode ? <CloseIcon /> : <PlayIcon />}
+          {activeMode ? 'Cancel' : 'Compare'}
+        </Button>
+      </div>
       <p className="benchmark-intro">
-        Run both modes with the same {formatShareCount(REPLAY_TICK_COUNT)}{' '}
-        trades over {REPLAY_TICK_COUNT / REPLAY_TICKS_PER_SECOND} simulated
-        seconds. Unbatched requests a chart update per trade. Batched requests
-        one per animation frame.
+        Replay the same {formatShareCount(totalTicks || REPLAY_TICK_COUNT)}{' '}
+        trades twice, updating the chart after each trade or grouping trades by
+        screen refresh.
       </p>
       <table aria-label="Replay results by mode">
         <thead>
           <tr>
             <th scope="col">Metric</th>
-            {modes.map(({ mode, label }) => {
-              const active = mode === activeMode;
-              const action = active ? 'Cancel' : 'Run';
-              const playbackLabel = `${action} ${label.toLowerCase()} replay`;
-              return (
-                <th key={mode} scope="col" aria-label={label}>
-                  <Button
-                    className="benchmark-playback"
-                    disabled={
-                      totalTicks === 0 || (activeMode !== null && !active)
-                    }
-                    title={playbackLabel}
-                    aria-label={playbackLabel}
-                    onClick={() => onPlayback(mode)}
-                  >
-                    {active ? <CloseIcon /> : <PlayIcon />}
-                    {label}
-                  </Button>
-                </th>
-              );
-            })}
+            {modes.map(({ mode, label }) => (
+              <th key={mode} scope="col">
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -201,7 +206,7 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         </tbody>
       </table>
       <p className="benchmark-status" role="status">
-        {message}
+        <span className="visually-hidden">{phase}</span>
         {!activeMode && results.tick && results.frame && (
           <Comparison tick={results.tick} frame={results.frame} />
         )}

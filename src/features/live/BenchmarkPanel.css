@@ -1,3 +1,12 @@
+.benchmark-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.benchmark-heading h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
 .benchmark {
   container: benchmark / inline-size;
 }
@@ -9,7 +18,7 @@
   line-height: 1.35;
 }
 
-.benchmark-status:empty {
+.benchmark-status:has(> :only-child) {
   position: absolute;
 }
 

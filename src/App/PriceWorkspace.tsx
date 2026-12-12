@@ -10,8 +10,7 @@ import { DataStatus } from '@/components/DataStatus/DataStatus';
 import { QuoteHeader } from '@/components/QuoteHeader/QuoteHeader';
 import type { InstrumentSymbol } from '@/data/instruments';
 import { BenchmarkPanel } from '@/features/live/BenchmarkPanel';
-import type { PublishMode } from '@/features/live/candlePublisher';
-import type { ReplayResult } from '@/features/live/replayMetrics';
+import type { ReplayPair } from '@/features/live/useLiveReplay';
 import { useLiveReplay } from '@/features/live/useLiveReplay';
 
 const ReplayQuote = memo(QuoteHeader);
@@ -28,8 +27,8 @@ export function PriceWorkspace({
   liveSymbol: InstrumentSymbol | null;
   controls: ChartControlsProps;
   history: { quote: ReactNode; chart: ReactNode; table: ReactNode } | null;
-  results: Partial<Record<PublishMode, ReplayResult>>;
-  onResult: (mode: PublishMode, result: ReplayResult) => void;
+  results?: ReplayPair;
+  onResult: (pair?: ReplayPair) => void;
 }) {
   const { view, onViewChange } = controls;
   const { seed, seedRequest, data, readout, playback, stopPlayback } =
@@ -37,7 +36,7 @@ export function PriceWorkspace({
   const selectView = useCallback(
     (nextView: ChartView) => {
       if (view === nextView) return;
-      stopPlayback('Chart style changed. Run the burst again.');
+      stopPlayback('Chart style changed. Comparison cancelled.');
       onViewChange(nextView);
     },
     [onViewChange, stopPlayback, view]
@@ -45,6 +44,9 @@ export function PriceWorkspace({
 
   return (
     <>
+      <span className="visually-hidden" role="status">
+        {playback.message}
+      </span>
       <section
         className="price-history glass-panel"
         aria-label={liveSymbol ? 'Simulated price chart' : 'Price history'}
