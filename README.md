@@ -34,3 +34,33 @@ Open `/stock-dashboard/` at the address printed by Vite.
 To fetch history from Alpha Vantage in development, set `VITE_ALPHA_VANTAGE_KEY` in
 `.env.development.local` and run `npm run dev`.
 [Get an API key](https://www.alphavantage.co/support/api-key/)
+
+## Inspect the controls in Storybook
+
+Run `npm ci` in a fresh checkout, then `npm run storybook`.
+Open [Guides → Control baseline](http://localhost:6006/?path=/docs/guides-control-baseline--docs)
+to compare the standalone segmented control with the chart toolbar.
+The stories use local state and need no API key or running dashboard.
+
+Open each story below and check its **Interactions** panel. Reload the story to replay the steps.
+
+| Check | Story | Expected result |
+| --- | --- | --- |
+| T1 | [Controlled selection](http://localhost:6006/?path=/story/components-segmentedcontrol--controlled-selection) | The caller receives `weekly` and only 1W is pressed. |
+| T2 | [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
+| T3 | [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces interval buttons with 1s. History restores 1W. |
+
+Switch the dashboard theme in the toolbar. Inspect hover, selection and keyboard focus
+in each story and review the **Accessibility** panel. In **Patterns → ChartControls → Narrow container**,
+compare 24rem and 26rem in Controls, then repeat with touch emulation.
+
+To check the static catalog from the repository root, run the following commands.
+
+```sh
+npm run build-storybook
+python3 -m http.server 6007 --bind 127.0.0.1 --directory storybook-static
+```
+
+Open [the static History story](http://127.0.0.1:6007/?path=/story/patterns-chartcontrols--history)
+and refresh it. The catalog runs independently of the dashboard's `/stock-dashboard/` base.
+Run `npx vitest run` and `npm run build` separately for the dashboard.

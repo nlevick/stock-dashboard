@@ -1,0 +1,64 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Segments from './SegmentedControl.stories';
+import * as Toolbar from '../CandlestickChart/ChartControls/ChartControls.stories';
+
+<Meta title="Guides/Control baseline" />
+
+# Why does the same control look different outside the chart?
+
+The dashboard uses one React component for chart mode, bar interval and chart style.
+Try it outside the toolbar and the selection still changes, but its visual cues disappear.
+This page records the starting point for a redesign.
+
+Compare the two examples below. Both load the same dashboard stylesheet.
+The goal is to preserve a visible selection and recognizable icons wherever the control is used,
+while letting the toolbar decide how to arrange the groups.
+
+## In isolation
+
+**What to look for** — The interval buttons look like plain browser buttons.
+The three icon buttons can look empty. Select **1W** and check the Interactions panel in
+[Controlled selection](?path=/story/components-segmentedcontrol--controlled-selection)
+to see the change that the current styling hides.
+
+[Bar interval](?path=/story/components-segmentedcontrol--text-options) and
+[Chart style](?path=/story/components-segmentedcontrol--icon-options) receive no chart classes.
+
+<Canvas of={Segments.TextOptions} meta={Segments} story={{ inline: false, height: '90px' }} />
+<Canvas of={Segments.IconOptions} meta={Segments} story={{ inline: false, height: '90px' }} />
+
+## Inside the toolbar
+
+[History](?path=/story/patterns-chartcontrols--history) supplies the group classes and the surrounding layout.
+Select **1W**, switch to [Simulated live](?path=/story/patterns-chartcontrols--simulated-live) and return to History. The interval slot shows **1s** during live mode and remembers the weekly selection.
+The buttons update the toolbar only. This example has no chart or price feed.
+
+<Canvas of={Toolbar.History} meta={Toolbar} story={{ inline: false, height: '120px' }} />
+
+## What changes today
+
+- **Selection.** The caller updates the value and one button exposes `aria-pressed="true"`.
+  Only the toolbar matches the selected fill and inset edge rules in `ChartControls.css`.
+  The global focus outline uses `--accent` in both contexts.
+- **Artwork.** The Line button has an accessible name in both examples.
+  The toolbar supplies the SVG width of 1.125rem and the current-color stroke.
+  Both declarations disappear in isolation. Check the rendered size in your browser.
+- **Accessibility.** In jsdom, both React examples passed axe checks for button names,
+  allowed ARIA attributes and valid ARIA values. Inspect contrast and keyboard focus
+  on solid surfaces in both themes with the Accessibility panel. Then check
+  [In context](?path=/story/patterns-chartcontrols--in-context) on the dashboard glass panel.
+  The dark gradient can prevent automated contrast measurement. Verify the text, icons,
+  selection and focus outline against the rendered background.
+
+## Decisions for the design review
+
+1. Should the shared control own hover, selection, spacing and target size?
+   Trace `--selected-surface` and `--selected-edge` in [Colors](?path=/story/foundations--colors).
+   Decide which stroke and fill rules belong to the icon itself.
+2. Keep mode changes, the interval slot and group placement in the toolbar.
+   In [Narrow container](?path=/story/patterns-chartcontrols--narrow-container), move **Width (rem)**
+   from 24 to 26 in Controls. The dashed outline marks the available space. The compact rule applies through 25rem. Where should groups wrap
+   to keep 44px touch targets and the full Simulated live label?
+3. Tab currently reaches each pressed-button option. Would a radio group with one Tab
+   stop and arrow-key selection communicate a single choice more clearly?
+   Compare announcements and focus retention before changing the keyboard model.
