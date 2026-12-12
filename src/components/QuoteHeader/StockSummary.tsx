@@ -22,14 +22,9 @@ export function StockSummary({
       <h3 className="visually-hidden" id={heading}>
         {replay ? 'Replay statistics' : 'Daily statistics'}
       </h3>
-      <dl
-        className={
-          replay ? 'stock-summary stock-summary--replay' : 'stock-summary'
-        }
-        aria-labelledby={heading}
-      >
+      <div className="stock-summary" aria-labelledby={heading}>
         {!replay && (
-          <>
+          <dl className="visually-hidden">
             <Statistic
               label="Open"
               value={observation ? formatPrice(observation.open) : '—'}
@@ -46,21 +41,23 @@ export function StockSummary({
               label="Volume"
               value={observation ? formatShareCount(observation.volume) : '—'}
             />
-          </>
+          </dl>
         )}
-        <Statistic
-          label="At close"
-          value={
-            observation ? (
-              <time dateTime={observation.date}>
-                {formatObservationDate(observation.date)}
-              </time>
-            ) : (
-              '—'
-            )
-          }
-        />
-      </dl>
+        <dl>
+          <Statistic
+            label="At close"
+            value={
+              observation ? (
+                <time dateTime={observation.date}>
+                  {formatObservationDate(observation.date)}
+                </time>
+              ) : (
+                '—'
+              )
+            }
+          />
+        </dl>
+      </div>
     </div>
   );
 }

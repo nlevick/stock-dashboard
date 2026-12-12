@@ -312,4 +312,28 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   await expectHistoricalPin('Nov 13, 2026', '2026-11-13');
   fireEvent.click(screen.getByRole('button', { name: '1D' }));
   await expectHistoricalPin('Nov 19, 2026', '2026-11-19');
+  fireEvent.click(screen.getByRole('button', { name: 'Line' }));
+  for (const interval of ['1D', '1W']) {
+    fireEvent.click(screen.getByRole('button', { name: interval }));
+    await screen.findByRole('button', {
+      name: interval === '1D' ? 'Nov 19, 2026' : 'Nov 13, 2026',
+    });
+    fireEvent.click(live);
+    const quote = await screen.findByRole('group', { name: 'Simulated quote' });
+    expect(within(quote).getByLabelText('Replay statistics').textContent).toBe(
+      'At closeNov 20, 2026'
+    );
+    expect(screen.getByText('1s')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Line', pressed: true })
+    ).toBeTruthy();
+    fireEvent.click(history);
+    await screen.findByRole('group', { name: 'Latest close' });
+    expect(
+      screen.getByRole('button', { name: interval, pressed: true })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Line', pressed: true })
+    ).toBeTruthy();
+  }
 });

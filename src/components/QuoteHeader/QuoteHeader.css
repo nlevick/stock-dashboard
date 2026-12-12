@@ -8,7 +8,8 @@
   display: grid;
   align-items: end;
   min-width: 0;
-  gap: 0.75rem clamp(1.25rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
 }
 
 .quote-price-line {
@@ -53,53 +54,46 @@
   color: var(--chart-down);
 }
 
+.dashboard .price-history > .quote-header {
+  margin-block-end: 1rem;
+}
 .stock-summary {
-  display: grid;
-  grid-template-columns: 4.5rem 10.25rem 7rem minmax(7.5rem, 1fr);
-  gap: 0.375rem clamp(0.5rem, 1.25vw, 1.25rem);
-}
-
-.stock-summary--replay {
-  grid-template-columns: minmax(7.5rem, 1fr);
-}
-
-.stock-summary > .statistic:last-child {
-  grid-column: -2;
   text-align: end;
 }
-
 .stock-summary dt {
   font-size: 0.875rem;
 }
-
 .stock-summary dd {
-  font-size: 1.0625rem;
+  font-size: 1rem;
 }
-
-@container (min-width: 51rem) {
-  .quote-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
 @container (max-width: 32rem) {
-  .stock-summary {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-    grid-template-rows: repeat(2, minmax(2.4375rem, auto));
-  }
-
-  .stock-summary > .statistic:last-child {
-    grid-row: 2;
-  }
-}
-
-@container (max-width: 17rem) {
   .quote-price-line {
     display: grid;
     grid-template-rows: auto minmax(1.25rem, auto);
   }
-
   .quote-price-line .data-status {
     grid-row: span 2;
+  }
+  .quote-price {
+    font-size: 2.25rem;
+  }
+  .quote-change {
+    font-size: 0.875rem;
+  }
+  .stock-summary dt,
+  .stock-summary dd {
+    font-size: 0.8125rem;
+  }
+}
+@container (max-width: 19rem) {
+  .quote-price {
+    font-size: 2rem;
+  }
+  .quote-change {
+    font-size: 0.75rem;
+  }
+  .stock-summary dt,
+  .stock-summary dd {
+    font-size: 0.75rem;
   }
 }
