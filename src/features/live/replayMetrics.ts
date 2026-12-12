@@ -10,6 +10,7 @@ interface ReplayMetrics {
   ticks: number;
   expectedTicks: number;
   publishes: number;
+  commits: number;
   ticksPerSecond: number | null;
   publishesPerSecond: number | null;
   latencySamples: number;
@@ -35,6 +36,7 @@ export function measureReplay(expectedTicks: number) {
   const tickTimings = new Float64Array(expectedTicks);
   let ticks = 0;
   let publishes = 0;
+  let commits = 0;
   let committedTicks = 0;
   let lastCommitAt: number | undefined;
   let maxDeliveryLagMs: number | null = null;
@@ -66,11 +68,15 @@ export function measureReplay(expectedTicks: number) {
     },
     recordChartCommit(throughTick: number) {
       if (throughTick <= committedTicks) return;
+      commits += 1;
       const committedAt = performance.now();
       for (; committedTicks < throughTick; committedTicks++) {
         tickTimings[committedTicks] = committedAt - tickTimings[committedTicks];
       }
       lastCommitAt = committedAt;
+    },
+    get commits() {
+      return commits;
     },
     get publishes() {
       return publishes;
@@ -88,6 +94,7 @@ export function measureReplay(expectedTicks: number) {
         ticks,
         expectedTicks,
         publishes,
+        commits,
         ticksPerSecond: elapsedMs > 0 ? (ticks * 1_000) / elapsedMs : null,
         publishesPerSecond:
           elapsedMs > 0 ? (publishes * 1_000) / elapsedMs : null,

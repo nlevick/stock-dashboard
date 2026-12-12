@@ -12,7 +12,7 @@ import { prepareReplay, toObservation } from './replayChartData';
 import { measureReplay, type ReplayResult } from './replayMetrics';
 import { replayTicks } from './tickReplay';
 
-const INITIAL_PROGRESS = { ticks: 0, publishes: 0 };
+const INITIAL_PROGRESS = { ticks: 0, publishes: 0, commits: 0 };
 const PROGRESS_INTERVAL_MS = 100;
 const VISIBLE_CANDLE_LIMIT = 30;
 
@@ -162,6 +162,7 @@ export function useLiveReplay(
             setProgress({
               ticks: run.received,
               publishes: measurement.publishes,
+              commits: measurement.commits,
             });
           }
         },

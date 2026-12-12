@@ -38,11 +38,14 @@ it('measures every tick through its first chart commit and tracks frame gaps ind
   metrics.recordChartCommit(60);
   now.mockReturnValue(900);
   metrics.recordChartCommit(60);
+  metrics.recordChartCommit(30);
+  expect(metrics.commits).toBe(2);
   expect(metrics.finish()).toEqual({
     elapsedMs: 500,
     ticks: 60,
     expectedTicks: 75,
     publishes: 15,
+    commits: 2,
     ticksPerSecond: 120,
     publishesPerSecond: 30,
     latencySamples: 60,
