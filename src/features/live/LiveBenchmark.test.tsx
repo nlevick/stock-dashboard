@@ -13,6 +13,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import App from '@/App/App';
 import { fetchReplaySnapshot, fetchStockData } from '@/services/stockApi';
 
+import * as candleSeries from './candleSeries';
 import { createTickTrace } from './tickReplay';
 
 vi.mock('@/services/stockApi', () => ({
@@ -132,6 +133,33 @@ it.each(['batched', 'unbatched'])(
     expect(quote.textContent).toContain('$689.83');
   }
 );
+
+it('compares completed runs and hides stale results during a rerun', async () => {
+  const { advance } = await openReplay(1000);
+  const status = within(
+    screen.getByRole('region', { name: 'Replay benchmark' })
+  ).getByRole('status');
+  const batched = screen.getByRole('button', { name: 'Run batched replay' });
+  fireEvent.click(batched);
+  advance(40);
+  expect(status.textContent).toBe('');
+  fireEvent.click(screen.getByRole('button', { name: 'Run unbatched replay' }));
+  advance(40);
+  expect(status.textContent).toContain('75.0% fewer chart update requests');
+  expect(status.textContent).toContain('Both modes processed 4 trades');
+  expect(status.textContent).toContain('The replay candle matches.');
+  expect(status.textContent).toContain('ms unbatched and');
+  fireEvent.click(batched);
+  expect(status.textContent).toBe('');
+  fireEvent.click(batched);
+  expect(status.textContent).toContain('75.0% fewer');
+
+  vi.spyOn(candleSeries, 'candlesMatch').mockReturnValue(false);
+  fireEvent.click(batched);
+  advance(40);
+  expect(status.textContent).toContain('candles differ');
+  expect(status.textContent).not.toContain('fewer');
+});
 
 it('cancels a run without losing focus and starts the other mode from the first tick', async () => {
   const { advance, setHidden } = await openReplay();
@@ -255,7 +283,11 @@ it('records only uninterrupted runs in the selected mode and resets the comparis
   expect(results(1)).toEqual(empty);
   fireEvent.click(batched);
   advance(155);
-  expect(results(1).slice(1)).toEqual(empty.slice(1));
+  expect(results(1).slice(1)).toEqual([
+    '—',
+    expect.stringMatching(/^[23]$/),
+    '—',
+  ]);
   expect(tickCounts.getByText(/^[34]\/4$/)).toBeTruthy();
   const lastVolumeHeight = () =>
     screen
@@ -315,7 +347,7 @@ it('records only uninterrupted runs in the selected mode and resets the comparis
 
   fireEvent.click(batched);
   advance(25);
-  expect(results(1)).toEqual(['1/4', ...empty.slice(1)]);
+  expect(results(1)).toEqual(['1/4', '—', '0', '—']);
   expect(results(0)).toEqual(tickResult);
   fireEvent.click(batched);
   expect(results(1)).toEqual(frameResult);

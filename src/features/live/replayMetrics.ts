@@ -1,4 +1,11 @@
-export interface ReplayResult {
+import type { Candle } from './candleSeries';
+
+export interface ReplayResult extends ReplayMetrics {
+  expectedCandles: number;
+  candles: readonly Readonly<Candle>[];
+}
+
+interface ReplayMetrics {
   elapsedMs: number;
   ticks: number;
   expectedTicks: number;
@@ -65,11 +72,14 @@ export function measureReplay(expectedTicks: number) {
       }
       lastCommitAt = committedAt;
     },
+    get publishes() {
+      return publishes;
+    },
     get committedTicks() {
       return committedTicks;
     },
     stop,
-    finish(): ReplayResult {
+    finish(): ReplayMetrics {
       const elapsedMs = (lastCommitAt ?? performance.now()) - startedAt;
       stop();
       const frameSamples = gaps.length;

@@ -2,6 +2,7 @@
   container: benchmark / inline-size;
 }
 
+.benchmark-intro,
 .benchmark-status {
   color: var(--text-secondary);
   font-size: 0.8125rem;
@@ -115,4 +116,23 @@
   .benchmark-playback {
     min-block-size: 44px;
   }
+}
+
+.benchmark-comparison,
+.benchmark-warning {
+  display: grid;
+  gap: 0.2rem;
+  border-top: 1px solid var(--panel-edge);
+  padding-block: 0.75rem 0.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-comparison strong {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.benchmark-warning {
+  color: var(--chart-down);
 }

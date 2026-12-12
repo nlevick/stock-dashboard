@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { CANDLE_LIMIT, createCandleSeries } from './candleSeries';
+import { candlesMatch, CANDLE_LIMIT, createCandleSeries } from './candleSeries';
 
 it('aggregates OHLCV in inclusive-start, exclusive-end event-time buckets', () => {
   const series = createCandleSeries();
@@ -67,4 +67,24 @@ it('retains closed candle identity, isolates published snapshots and evicts the 
     volume: 2,
   });
   expect(rolled.open?.timestamp).toBe(lastStart + 1_000);
+});
+
+it('checks every replay candle and every field before reporting a match', () => {
+  const candle = {
+    timestamp: 0,
+    open: 12,
+    high: 16,
+    low: 10,
+    close: 14,
+    volume: 72,
+  };
+  const last = { ...candle, timestamp: 1000 };
+  expect(candlesMatch([], [])).toBe(false);
+  expect(candlesMatch([candle], [candle, last])).toBe(false);
+  expect(candlesMatch([candle, last], [{ ...candle }, { ...last }])).toBe(true);
+  for (const key of Object.keys(candle)) {
+    expect(candlesMatch([candle, last], [{ ...candle, [key]: 99 }, last])).toBe(
+      false
+    );
+  }
 });

@@ -49,3 +49,24 @@ export function createCandleSeries(initial: readonly Readonly<Candle>[] = []) {
     },
   };
 }
+
+export function candlesMatch(
+  left: readonly Readonly<Candle>[],
+  right: readonly Readonly<Candle>[]
+) {
+  return (
+    left.length > 0 &&
+    left.length === right.length &&
+    left.every((candle, index) => {
+      const other = right[index];
+      return (
+        candle.timestamp === other.timestamp &&
+        candle.open === other.open &&
+        candle.high === other.high &&
+        candle.low === other.low &&
+        candle.close === other.close &&
+        candle.volume === other.volume
+      );
+    })
+  );
+}

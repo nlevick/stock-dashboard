@@ -7,11 +7,12 @@ import { useStockData } from '@/hooks/useStockData';
 import { fetchReplaySnapshot } from '@/services/stockApi';
 
 import { createCandlePublisher, type PublishMode } from './candlePublisher';
-import type { CandleSnapshot } from './candleSeries';
+import { CANDLE_DURATION_MS, type CandleSnapshot } from './candleSeries';
 import { prepareReplay, toObservation } from './replayChartData';
 import { measureReplay, type ReplayResult } from './replayMetrics';
 import { replayTicks } from './tickReplay';
 
+const INITIAL_PROGRESS = { ticks: 0, publishes: 0 };
 const PROGRESS_INTERVAL_MS = 100;
 const VISIBLE_CANDLE_LIMIT = 30;
 
@@ -49,13 +50,13 @@ export function useLiveReplay(
     [closeCents]
   );
   const [playback, setPlayback] = useState<PlaybackState>({ activeMode: null });
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(INITIAL_PROGRESS);
   const [snapshot, setSnapshot] = useState<ReplaySnapshot | null>(null);
   const [previousSymbol, setPreviousSymbol] = useState(symbol);
   if (symbol !== previousSymbol) {
     setPreviousSymbol(symbol);
     setPlayback({ activeMode: null });
-    setProgress(0);
+    setProgress(INITIAL_PROGRESS);
     setSnapshot(null);
   }
   const activeReplay = useRef<ActiveReplay | null>(null);
@@ -132,7 +133,7 @@ export function useLiveReplay(
       // React queues state updates. Commit the initial chart before starting the clock.
       flushSync(() => {
         setSnapshot(null);
-        setProgress(0);
+        setProgress(INITIAL_PROGRESS);
         setPlayback({ activeMode: mode });
       });
       let lastProgressAt = -Infinity;
@@ -158,7 +159,10 @@ export function useLiveReplay(
           publisher.accept(tick);
           if (deliveredAt - lastProgressAt >= PROGRESS_INTERVAL_MS) {
             lastProgressAt = deliveredAt;
-            setProgress(run.received);
+            setProgress({
+              ticks: run.received,
+              publishes: measurement.publishes,
+            });
           }
         },
         () =>
@@ -173,7 +177,11 @@ export function useLiveReplay(
         publisher,
         measurement,
         finish() {
-          if (measurement.committedTicks < run.received) return;
+          if (
+            !run.committedSnapshot ||
+            measurement.committedTicks < run.received
+          )
+            return;
           if (document.hidden) {
             interrupt();
             return;
@@ -181,7 +189,17 @@ export function useLiveReplay(
           activeReplay.current = null;
           const result = measurement.finish();
           setPlayback({ activeMode: null });
-          onResult(mode, result);
+          // Exclude the synthetic lead-in and include the final, still-open candle.
+          const { closed, open } = run.committedSnapshot.candles;
+          const candles = closed.filter((candle) => candle.timestamp >= 0);
+          if (open) candles.push(open);
+          const last = prepared.trace[prepared.trace.length - 1];
+          onResult(mode, {
+            ...result,
+            candles,
+            expectedCandles:
+              1 + Math.floor(last.timestamp / CANDLE_DURATION_MS),
+          });
           console.info('Replay benchmark', { symbol, mode, view, ...result });
         },
         received: 0,
