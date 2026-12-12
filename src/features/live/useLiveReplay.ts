@@ -74,6 +74,12 @@ export function useLiveReplay(
     [closedObservations, open]
   );
 
+  // Include the open candle on the final commit or when playback stops.
+  const readoutData =
+    playback.activeMode && snapshot?.ticks !== prepared?.trace.length
+      ? closedObservations
+      : data;
+
   const cancelActiveReplay = useCallback(() => {
     const run = activeReplay.current;
     if (!run) return;
@@ -203,6 +209,7 @@ export function useLiveReplay(
     seed,
     seedRequest,
     data,
+    readout: readoutData[readoutData.length - 1],
     stopPlayback,
     playback: {
       ...playback,

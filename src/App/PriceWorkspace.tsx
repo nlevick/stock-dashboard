@@ -14,6 +14,7 @@ import type { PublishMode } from '@/features/live/candlePublisher';
 import type { ReplayResult } from '@/features/live/replayMetrics';
 import { useLiveReplay } from '@/features/live/useLiveReplay';
 
+const ReplayQuote = memo(QuoteHeader);
 const ReplayChart = memo(CandlestickChart);
 const WorkspaceChartControls = memo(ChartControls);
 
@@ -31,11 +32,8 @@ export function PriceWorkspace({
   onResult: (mode: PublishMode, result: ReplayResult) => void;
 }) {
   const { view, onViewChange } = controls;
-  const { seed, seedRequest, data, playback, stopPlayback } = useLiveReplay(
-    liveSymbol,
-    view,
-    onResult
-  );
+  const { seed, seedRequest, data, readout, playback, stopPlayback } =
+    useLiveReplay(liveSymbol, view, onResult);
   const selectView = useCallback(
     (nextView: ChartView) => {
       if (view === nextView) return;
@@ -52,9 +50,9 @@ export function PriceWorkspace({
         aria-label={liveSymbol ? 'Simulated price chart' : 'Price history'}
       >
         {liveSymbol ? (
-          <QuoteHeader
+          <ReplayQuote
             symbol={liveSymbol}
-            latest={data[data.length - 1]}
+            latest={readout}
             previous={seed}
             replay
           />
@@ -66,6 +64,7 @@ export function PriceWorkspace({
           <ReplayChart
             key={liveSymbol}
             data={data}
+            defaultObservation={readout}
             interval="live"
             view={view}
             loading={seedRequest.loading}

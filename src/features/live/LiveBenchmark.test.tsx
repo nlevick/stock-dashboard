@@ -20,6 +20,8 @@ vi.mock('@/services/stockApi', () => ({
   fetchReplaySnapshot: vi.fn(),
 }));
 
+let replayTicksPerSecond: number;
+
 vi.mock('./replayChartData', async (importOriginal) => {
   const original = await importOriginal<typeof import('./replayChartData')>();
   return {
@@ -36,7 +38,7 @@ vi.mock('./replayChartData', async (importOriginal) => {
             volume: 1_000,
           },
         ],
-        trace: createTickTrace(closeCents, 4, 20),
+        trace: createTickTrace(closeCents, 4, replayTicksPerSecond),
       };
     },
   };
@@ -49,7 +51,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function openReplay() {
+async function openReplay(ticksPerSecond = 20) {
+  replayTicksPerSecond = ticksPerSecond;
   const fixture = {
     symbol: 'SPY',
     data: [
@@ -105,6 +108,31 @@ async function openReplay() {
   };
 }
 
+it.each(['batched', 'unbatched'])(
+  'updates the quote and readout at candle close and completion in %s replay',
+  async (mode) => {
+    const { advance } = await openReplay(2);
+    const quote = screen.getByRole('group', { name: 'Simulated quote' });
+    const chart = screen.getByRole('group', { name: 'Inspected observation' });
+    const initial = chart.textContent;
+    fireEvent.click(screen.getByRole('button', { name: `Run ${mode} replay` }));
+
+    advance(750);
+    expect(chart.textContent).toBe(initial);
+    expect(quote.textContent).toContain('$689.81');
+
+    advance(500);
+    expect(chart.textContent).toContain('+0:00');
+    expect(chart.textContent).toContain('Volume322');
+    expect(quote.textContent).toContain('$689.83');
+
+    advance(350);
+    expect(chart.textContent).toContain('+0:01');
+    expect(chart.textContent).toContain('Volume166');
+    expect(quote.textContent).toContain('$689.83');
+  }
+);
+
 it('cancels a run without losing focus and starts the other mode from the first tick', async () => {
   const { advance, setHidden } = await openReplay();
   const chart = screen.getByRole('group', { name: 'Inspected observation' });
@@ -127,10 +155,11 @@ it('cancels a run without losing focus and starts the other mode from the first 
   expect(batched.disabled).toBe(true);
   advance(25);
   expect(screen.getByText('1/4')).toBeTruthy();
-  const frozenCandle = chart.textContent;
-  expect(frozenCandle).not.toBe(initialCandle);
+  expect(chart.textContent).toBe(initialCandle);
 
   fireEvent.click(unbatched);
+  const frozenCandle = chart.textContent;
+  expect(frozenCandle).not.toBe(initialCandle);
   expect(screen.getByRole('button', { name: 'Run unbatched replay' })).toBe(
     unbatched
   );
@@ -176,6 +205,7 @@ it.each(['tab hiding', 'a chart style change'] as const)(
     const initialCandle = chart.textContent;
     fireEvent.click(screen.getByRole('button', { name: 'Run batched replay' }));
     advance(25);
+    fireEvent.keyDown(screen.getByRole('img'), { key: 'End' });
     const committedCandle = chart.textContent;
     expect(committedCandle).not.toBe(initialCandle);
 

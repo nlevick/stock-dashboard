@@ -1,4 +1,5 @@
 import {
+  memo,
   useId,
   useLayoutEffect,
   useMemo,
@@ -23,6 +24,7 @@ import type { ChartView } from './ChartControls/ChartControls';
 
 interface CandlestickChartProps {
   data: readonly StockDataPoint[];
+  defaultObservation?: StockDataPoint;
   interval: ChartSource;
   view: ChartView;
   loading?: boolean;
@@ -51,8 +53,51 @@ const observationFields = [
 const MIN_CHART_WIDTH = 160;
 const MIN_CHART_HEIGHT = 120;
 
+const ChartReadout = memo(function ChartReadout({
+  observation,
+  live,
+}: {
+  observation?: StockDataPoint;
+  live: boolean;
+}) {
+  const readoutTime = observation
+    ? live
+      ? formatReplayTime(observation.date)
+      : observation.date
+    : '—';
+
+  return (
+    <div
+      className="chart-observation"
+      role="group"
+      aria-label="Inspected observation"
+    >
+      <dl className="chart-readout">
+        <Statistic
+          label={live ? 'Replay time' : 'Date'}
+          value={
+            observation && !live ? (
+              <time dateTime={observation.date}>{readoutTime}</time>
+            ) : (
+              readoutTime
+            )
+          }
+        />
+        {observationFields.map(({ label, key, format }) => (
+          <Statistic
+            key={key}
+            label={label}
+            value={observation ? format(observation[key]) : '—'}
+          />
+        ))}
+      </dl>
+    </div>
+  );
+});
+
 export function CandlestickChart({
   data,
+  defaultObservation,
   interval,
   view,
   loading = false,
@@ -90,12 +135,6 @@ export function CandlestickChart({
     : -1;
   const selectedObservation =
     selectedIndex === -1 ? undefined : data[selectedIndex];
-  const readoutObservation = selectedObservation ?? latestObservation;
-  const readoutTime = readoutObservation
-    ? live
-      ? formatReplayTime(readoutObservation.date)
-      : readoutObservation.date
-    : '—';
 
   useLayoutEffect(() => {
     const chart = chartRef.current;
@@ -185,31 +224,12 @@ export function CandlestickChart({
 
   return (
     <>
-      <div
-        className="chart-observation"
-        role="group"
-        aria-label="Inspected observation"
-      >
-        <dl className="chart-readout">
-          <Statistic
-            label={live ? 'Replay time' : 'Date'}
-            value={
-              readoutObservation && !live ? (
-                <time dateTime={readoutObservation.date}>{readoutTime}</time>
-              ) : (
-                readoutTime
-              )
-            }
-          />
-          {observationFields.map(({ label, key, format }) => (
-            <Statistic
-              key={key}
-              label={label}
-              value={readoutObservation ? format(readoutObservation[key]) : '—'}
-            />
-          ))}
-        </dl>
-      </div>
+      <ChartReadout
+        observation={
+          selectedObservation ?? defaultObservation ?? latestObservation
+        }
+        live={live}
+      />
       <p className="visually-hidden" role="status" aria-atomic="true">
         {observationSelection?.announcement}
       </p>
