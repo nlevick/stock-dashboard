@@ -18,10 +18,6 @@
   line-height: 1.35;
 }
 
-.benchmark-status:has(> :only-child) {
-  position: absolute;
-}
-
 .benchmark td {
   white-space: nowrap;
 }
@@ -138,10 +134,16 @@
   gap: 1rem;
   align-items: center;
 }
-@container benchmark (min-width:48rem) {
-  .benchmark-results {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    gap: 1.375rem;
+@container benchmark (width < 48rem) {
+  .benchmark-status {
+    order: -1;
+    min-block-size: 3.75rem;
+    align-content: center;
+  }
+}
+@container benchmark (width < 16rem) {
+  .benchmark-status {
+    min-block-size: 5rem;
   }
 }
 .benchmark-comparison {
@@ -155,9 +157,9 @@
   font-weight: 550;
 }
 .benchmark-comparison strong span {
-  display: block;
+  margin-right: 0.25rem;
   color: var(--accent);
-  font-size: 2.25rem;
+  font-size: 1.75rem;
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
@@ -167,28 +169,38 @@
 .benchmark-match {
   color: var(--chart-up);
 }
-.commit-row {
-  display: grid;
-  grid-template-columns: 5rem 1fr 7ch;
-  gap: 0.5rem;
-  align-items: center;
-  color: var(--text-primary);
-  font-size: 0.75rem;
-}
-.commit-row > :last-child {
-  text-align: end;
-}
-.commit-track {
+.benchmark.table-panel .commit-row {
   background: var(--selected-surface);
-  height: 6px;
-  border-radius: 1rem;
-  overflow: hidden;
+  font-weight: 600;
 }
-.commit-track span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
+.commit-row td:last-child {
+  position: relative;
+  color: var(--accent);
 }
-.commit-row:first-of-type .commit-track span {
-  background: var(--text-secondary);
+.commit-row svg {
+  display: none;
+}
+
+@container benchmark (min-width: 48rem) {
+  .benchmark-results {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 3rem;
+  }
+  .benchmark-status {
+    align-self: end;
+    padding-bottom: 0.25rem;
+  }
+  .benchmark-comparison strong span {
+    display: block;
+    font-size: 2.5rem;
+  }
+  .commit-row svg {
+    display: block;
+    position: absolute;
+    width: 1.125rem;
+    height: 1.125rem;
+    top: 50%;
+    left: calc(100% + 0.9375rem);
+    transform: translateY(-50%);
+  }
 }

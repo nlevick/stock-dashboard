@@ -167,7 +167,7 @@ it('compares only matching completed passes and clears the pair on retry', async
   };
   click('Compare');
   finish();
-  expect(status()).toContain('75.0% fewer chart update requests');
+  expect(status()).toContain('React commits');
   expect(status()).toContain('The replay candle matches.');
   click('Compare');
   expect(status()).not.toContain('fewer');
@@ -367,7 +367,7 @@ it('samples requests and commits together and replaces samples with final pass t
   expect(column(1)).not.toContain('—');
 });
 
-it('scales commit bars from raw counts and reports independent changes only for valid pairs', () => {
+it('summarizes only the commit difference and highlights its row for valid pairs', () => {
   const tick: ReplayResult = {
     ticks: 12000,
     expectedTicks: 12000,
@@ -404,26 +404,19 @@ it('scales commit bars from raw counts and reports independent changes only for 
   );
   const { rerender } = render(pair(tick, frame));
   expect(status()).toContain('95.0% fewer React commits');
-  expect(status()).toContain('97.5% fewer chart update requests');
+  expect(status()).not.toMatch(/requests|4,000|200/);
   expect(status()).toContain('All 6 replay candles match');
   expect(screen.getAllByText('16.0 ms')).toHaveLength(2);
-  const widths = () =>
-    Array.from(
-      document.querySelectorAll<HTMLElement>('.commit-track span'),
-      (bar) => bar.style.width
-    );
-  expect(widths()).toEqual(['100%', '5%']);
+  const commitRow = screen.getByRole('row', { name: /React commits/ });
+  expect(commitRow.classList.contains('commit-row')).toBe(true);
   rerender(pair(frame, tick));
-  expect(widths()).toEqual(['5%', '100%']);
   expect(status()).toContain('1,900.0% more React commits');
-  expect(status()).toContain('3,900.0% more chart update requests');
   rerender(pair(tick, { ...tick, p95TickToChartMs: null }));
   expect(status()).toContain('Same number of React commits');
-  expect(status()).toContain('Same number of chart update requests');
   expect(column(1)[4]).toBe('—');
   rerender(pair({ ...tick, commits: 0, publishes: 0 }, frame));
+  expect(status()).toContain('More React commits');
   expect(status()).not.toMatch(/%|Infinity|NaN/);
-  expect(widths()).toEqual(['0%', '100%']);
   for (const bad of [
     { ...frame, ticks: 11999 },
     { ...frame, candles: frame.candles.slice(1) },
@@ -432,6 +425,6 @@ it('scales commit bars from raw counts and reports independent changes only for 
     rerender(pair(tick, bad));
     expect(status()).toMatch(/incomplete|differ/i);
     expect(status()).not.toMatch(/%|match/);
-    expect(widths()).toEqual([]);
+    expect(commitRow.classList.contains('commit-row')).toBe(false);
   }
 });

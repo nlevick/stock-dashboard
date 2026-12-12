@@ -1,5 +1,6 @@
 import { memo, useId } from 'react';
 
+import { ArrowLeftIcon } from '@/components/icons/ArrowLeftIcon';
 import { CloseIcon } from '@/components/icons/CloseIcon';
 import { PlayIcon } from '@/components/icons/PlayIcon';
 import { Button } from '@/components/ui/Button/Button';
@@ -32,30 +33,26 @@ const modes = [
   { mode: 'frame', label: 'Per refresh' },
 ] as const;
 
-function difference(before: number, after: number, label: string) {
-  if (!before) return label;
-  if (before === after) return `Same number of ${label}`;
+function commitDifference(before: number, after: number) {
+  if (before === after) return 'Same number of React commits';
+  if (!before) return 'More React commits';
   const percent = (100 * Math.abs(before - after)) / before;
   const amount = percent < 0.05 ? '<0.1' : decimal(percent);
   return (
     <>
-      <span>{amount}%</span> {after < before ? 'fewer' : 'more'} {label}
+      <span>{amount}%</span> {after < before ? 'fewer' : 'more'} React commits
     </>
   );
 }
 
-function Comparison({ tick, frame, count }: ReplayPair & { count: number }) {
+function comparisonWarning({ tick, frame }: ReplayPair, count: number) {
   if (
     tick.ticks !== count ||
     frame.ticks !== count ||
     tick.ticks !== tick.expectedTicks ||
     frame.ticks !== frame.expectedTicks
   ) {
-    return (
-      <strong className="benchmark-warning">
-        Incomplete tick counts. Compare again.
-      </strong>
-    );
+    return 'Incomplete tick counts. Compare again.';
   }
   if (
     tick.candles.length !== tick.expectedCandles ||
@@ -63,45 +60,20 @@ function Comparison({ tick, frame, count }: ReplayPair & { count: number }) {
     tick.candles.some((c, i) => c.timestamp !== i * CANDLE_DURATION_MS) ||
     !candlesMatch(tick.candles, frame.candles)
   ) {
-    return (
-      <strong className="benchmark-warning">
-        Replay candles differ or are incomplete.
-      </strong>
-    );
+    return 'Replay candles differ or are incomplete.';
   }
-  const scale = Math.max(1, tick.commits, frame.commits);
+}
+
+function Comparison({ tick, frame }: ReplayPair) {
   const candles = tick.candles.length;
   return (
     <span className="benchmark-comparison">
-      <strong>
-        {difference(tick.commits, frame.commits, 'React commits')}
-      </strong>
-      {modes.map(({ mode, label }) => {
-        const commits = mode === 'tick' ? tick.commits : frame.commits;
-        return (
-          <span key={mode} className="commit-row">
-            {label}
-            <span className="commit-track" aria-hidden="true">
-              <span style={{ width: `${(100 * commits) / scale}%` }} />
-            </span>
-            <span>{formatShareCount(commits)}</span>
-          </span>
-        );
-      })}
+      <strong>{commitDifference(tick.commits, frame.commits)}</strong>
       <span className="benchmark-match">
         <span aria-hidden="true">✓ </span>
         {candles === 1
           ? 'The replay candle matches.'
           : `All ${candles} replay candles match`}
-      </span>
-      <span>
-        {tick.publishes === 0
-          ? `Chart update requests ${formatShareCount(tick.publishes)} vs ${formatShareCount(frame.publishes)}`
-          : difference(
-              tick.publishes,
-              frame.publishes,
-              'chart update requests'
-            )}
       </span>
     </span>
   );
@@ -127,6 +99,9 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
   const results: Partial<ReplayPair> = activeMode
     ? { tick: first }
     : (completed ?? {});
+  const pair = activeMode ? undefined : completed;
+  const warning = pair && comparisonWarning(pair, count);
+  const comparison = warning ? undefined : pair;
   const phase =
     activeMode === 'tick'
       ? 'Per trade running.'
@@ -201,7 +176,12 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
               })}
             </tr>
             {metrics.map(([label, metric, format, description]) => (
-              <tr key={metric}>
+              <tr
+                key={metric}
+                className={
+                  comparison && metric === 'commits' ? 'commit-row' : undefined
+                }
+              >
                 <th scope="row" title={description}>
                   {label}
                 </th>
@@ -226,6 +206,9 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
                       aria-label={value == null ? emptyLabel : undefined}
                     >
                       {value == null ? '—' : format(value)}
+                      {comparison &&
+                        metric === 'commits' &&
+                        mode === 'frame' && <ArrowLeftIcon />}
                     </td>
                   );
                 })}
@@ -235,13 +218,8 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         </table>
         <p className="benchmark-status" role="status">
           <span className="visually-hidden">{phase}</span>
-          {!activeMode && results.tick && results.frame && (
-            <Comparison
-              count={count}
-              tick={results.tick}
-              frame={results.frame}
-            />
-          )}
+          {warning && <strong className="benchmark-warning">{warning}</strong>}
+          {comparison && <Comparison {...comparison} />}
         </p>
       </div>
     </section>
