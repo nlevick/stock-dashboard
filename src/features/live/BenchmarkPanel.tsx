@@ -32,21 +32,28 @@ const modes = [
   { mode: 'frame', label: 'Per refresh' },
 ] as const;
 
-function Comparison({
-  tick,
-  frame,
-}: {
-  tick: ReplayResult;
-  frame: ReplayResult;
-}) {
+function difference(before: number, after: number, label: string) {
+  if (!before) return label;
+  if (before === after) return `Same number of ${label}`;
+  const percent = (100 * Math.abs(before - after)) / before;
+  const amount = percent < 0.05 ? '<0.1' : decimal(percent);
+  return (
+    <>
+      <span>{amount}%</span> {after < before ? 'fewer' : 'more'} {label}
+    </>
+  );
+}
+
+function Comparison({ tick, frame, count }: ReplayPair & { count: number }) {
   if (
-    tick.ticks !== frame.ticks ||
+    tick.ticks !== count ||
+    frame.ticks !== count ||
     tick.ticks !== tick.expectedTicks ||
     frame.ticks !== frame.expectedTicks
   ) {
     return (
       <strong className="benchmark-warning">
-        Incomplete tick counts. Run both modes again.
+        Incomplete tick counts. Compare again.
       </strong>
     );
   }
@@ -58,31 +65,44 @@ function Comparison({
   ) {
     return (
       <strong className="benchmark-warning">
-        The replay candles differ between modes.
+        Replay candles differ or are incomplete.
       </strong>
     );
   }
-  const reduction = (100 * (tick.publishes - frame.publishes)) / tick.publishes;
-  const count = tick.candles.length;
+  const scale = Math.max(1, tick.commits, frame.commits);
+  const candles = tick.candles.length;
   return (
     <span className="benchmark-comparison">
       <strong>
-        {reduction === 0
-          ? 'Both modes requested the same number of chart updates'
-          : `${decimal(Math.abs(reduction))}% ${reduction > 0 ? 'fewer' : 'more'} chart update requests with batching`}
+        {difference(tick.commits, frame.commits, 'React commits')}
       </strong>
-      <span>
-        Both modes processed {formatShareCount(tick.ticks)} trades.{' '}
-        {count === 1
+      {modes.map(({ mode, label }) => {
+        const commits = mode === 'tick' ? tick.commits : frame.commits;
+        return (
+          <span key={mode} className="commit-row">
+            {label}
+            <span className="commit-track" aria-hidden="true">
+              <span style={{ width: `${(100 * commits) / scale}%` }} />
+            </span>
+            <span>{formatShareCount(commits)}</span>
+          </span>
+        );
+      })}
+      <span className="benchmark-match">
+        <span aria-hidden="true">✓ </span>
+        {candles === 1
           ? 'The replay candle matches.'
-          : `All ${count} replay candles match.`}
+          : `All ${candles} replay candles match`}
       </span>
-      {tick.p95TickToChartMs !== null && frame.p95TickToChartMs !== null && (
-        <span>
-          Tick-to-chart latency (p95) was {decimal(tick.p95TickToChartMs)} ms
-          per trade and {decimal(frame.p95TickToChartMs)} ms per refresh.
-        </span>
-      )}
+      <span>
+        {tick.publishes === 0
+          ? `Chart update requests ${formatShareCount(tick.publishes)} vs ${formatShareCount(frame.publishes)}`
+          : difference(
+              tick.publishes,
+              frame.publishes,
+              'chart update requests'
+            )}
+      </span>
     </span>
   );
 }
@@ -136,88 +156,94 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         Replay the same {formatShareCount(count)} trades twice, updating the
         chart after each trade or grouping trades by screen refresh.
       </p>
-      <table aria-label="Replay results by mode">
-        <thead>
-          <tr>
-            <th scope="col">Metric</th>
-            {modes.map(({ mode, label }) => (
-              <th
-                key={mode}
-                scope="col"
-                data-active={mode === activeMode || undefined}
-              >
-                {label}
-                {mode === activeMode && (
-                  <span className="visually-hidden"> running</span>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Ticks received</th>
-            {modes.map(({ mode, label }) => {
-              const active = mode === activeMode;
-              const ticks = active
-                ? progress.ticks
-                : (results[mode]?.ticks ?? 0);
-              return (
-                <td key={mode} data-active={active || undefined}>
-                  {formatShareCount(ticks)}/{formatShareCount(count)}
-                  <span
-                    className="tick-track"
-                    role="progressbar"
-                    aria-label={label + ' ticks received'}
-                    aria-valuemin={0}
-                    aria-valuenow={ticks}
-                    aria-valuemax={count}
-                  >
-                    <span style={{ width: `${(100 * ticks) / count}%` }} />
-                  </span>
-                </td>
-              );
-            })}
-          </tr>
-          {metrics.map(([label, metric, format, description]) => (
-            <tr key={metric}>
-              <th scope="row" title={description}>
-                {label}
-              </th>
-              {modes.map(({ mode }) => {
+      <div className="benchmark-results">
+        <table aria-label="Replay results by mode">
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              {modes.map(({ mode, label }) => (
+                <th
+                  key={mode}
+                  scope="col"
+                  data-active={mode === activeMode || undefined}
+                >
+                  {label}
+                  {mode === activeMode && (
+                    <span className="visually-hidden"> running</span>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Ticks received</th>
+              {modes.map(({ mode, label }) => {
                 const active = mode === activeMode;
-                const result = results[mode];
-                const value = active
-                  ? metric === 'publishes' || metric === 'commits'
-                    ? progress[metric]
-                    : undefined
-                  : result?.[metric];
-                const emptyLabel = active
-                  ? 'Run in progress'
-                  : result
-                    ? 'Unavailable'
-                    : 'No completed run';
+                const ticks = active
+                  ? progress.ticks
+                  : (results[mode]?.ticks ?? 0);
                 return (
-                  <td
-                    key={mode}
-                    data-active={active || undefined}
-                    data-empty={value == null || undefined}
-                    aria-label={value == null ? emptyLabel : undefined}
-                  >
-                    {value == null ? '—' : format(value)}
+                  <td key={mode} data-active={active || undefined}>
+                    {formatShareCount(ticks)}/{formatShareCount(count)}
+                    <span
+                      className="tick-track"
+                      role="progressbar"
+                      aria-label={label + ' ticks received'}
+                      aria-valuemin={0}
+                      aria-valuenow={ticks}
+                      aria-valuemax={count}
+                    >
+                      <span style={{ width: `${(100 * ticks) / count}%` }} />
+                    </span>
                   </td>
                 );
               })}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="benchmark-status" role="status">
-        <span className="visually-hidden">{phase}</span>
-        {!activeMode && results.tick && results.frame && (
-          <Comparison tick={results.tick} frame={results.frame} />
-        )}
-      </p>
+            {metrics.map(([label, metric, format, description]) => (
+              <tr key={metric}>
+                <th scope="row" title={description}>
+                  {label}
+                </th>
+                {modes.map(({ mode }) => {
+                  const active = mode === activeMode;
+                  const result = results[mode];
+                  const value = active
+                    ? metric === 'publishes' || metric === 'commits'
+                      ? progress[metric]
+                      : undefined
+                    : result?.[metric];
+                  const emptyLabel = active
+                    ? 'Run in progress'
+                    : result
+                      ? 'Unavailable'
+                      : 'No completed run';
+                  return (
+                    <td
+                      key={mode}
+                      data-active={active || undefined}
+                      data-empty={value == null || undefined}
+                      aria-label={value == null ? emptyLabel : undefined}
+                    >
+                      {value == null ? '—' : format(value)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="benchmark-status" role="status">
+          <span className="visually-hidden">{phase}</span>
+          {!activeMode && results.tick && results.frame && (
+            <Comparison
+              count={count}
+              tick={results.tick}
+              frame={results.frame}
+            />
+          )}
+        </p>
+      </div>
     </section>
   );
 });

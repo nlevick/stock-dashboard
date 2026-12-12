@@ -13,6 +13,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import App from '@/App/App';
 import { fetchReplaySnapshot, fetchStockData } from '@/services/stockApi';
 
+import { BenchmarkPanel } from './BenchmarkPanel';
+import type { ReplayResult } from './replayMetrics';
 import * as candleSeries from './candleSeries';
 import { createTickTrace } from './tickReplay';
 
@@ -363,4 +365,73 @@ it('samples requests and commits together and replaces samples with final pass t
   expect(column(0)).toEqual(final);
   expect(column(1).slice(2, 4)).toEqual(['4', '3']);
   expect(column(1)).not.toContain('—');
+});
+
+it('scales commit bars from raw counts and reports independent changes only for valid pairs', () => {
+  const tick: ReplayResult = {
+    ticks: 12000,
+    expectedTicks: 12000,
+    commits: 4000,
+    publishes: 12000,
+    expectedCandles: 6,
+    candles: Array.from({ length: 6 }, (_, i) => ({
+      timestamp: i * 1000,
+      open: 12,
+      high: 13,
+      low: 11,
+      close: 12,
+      volume: 50,
+    })),
+    elapsedMs: 6000,
+    p95TickToChartMs: 16,
+    ticksPerSecond: 2000,
+    publishesPerSecond: 2000,
+    latencySamples: 12000,
+    frameSamples: 350,
+    p95FrameIntervalMs: 16,
+    frameGapsOver33Ms: 0,
+    maxDeliveryLagMs: 1,
+  };
+  const frame = { ...tick, commits: 200, publishes: 300 };
+  const pair = (before: ReplayResult, after: ReplayResult) => (
+    <BenchmarkPanel
+      results={{ tick: before, frame: after }}
+      totalTicks={12000}
+      activeMode={null}
+      progress={{ ticks: 0, publishes: 0, commits: 0 }}
+      onPlayback={() => {}}
+    />
+  );
+  const { rerender } = render(pair(tick, frame));
+  expect(status()).toContain('95.0% fewer React commits');
+  expect(status()).toContain('97.5% fewer chart update requests');
+  expect(status()).toContain('All 6 replay candles match');
+  expect(screen.getAllByText('16.0 ms')).toHaveLength(2);
+  const widths = () =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>('.commit-track span'),
+      (bar) => bar.style.width
+    );
+  expect(widths()).toEqual(['100%', '5%']);
+  rerender(pair(frame, tick));
+  expect(widths()).toEqual(['5%', '100%']);
+  expect(status()).toContain('1,900.0% more React commits');
+  expect(status()).toContain('3,900.0% more chart update requests');
+  rerender(pair(tick, { ...tick, p95TickToChartMs: null }));
+  expect(status()).toContain('Same number of React commits');
+  expect(status()).toContain('Same number of chart update requests');
+  expect(column(1)[4]).toBe('—');
+  rerender(pair({ ...tick, commits: 0, publishes: 0 }, frame));
+  expect(status()).not.toMatch(/%|Infinity|NaN/);
+  expect(widths()).toEqual(['0%', '100%']);
+  for (const bad of [
+    { ...frame, ticks: 11999 },
+    { ...frame, candles: frame.candles.slice(1) },
+    { ...frame, candles: frame.candles.map((c) => ({ ...c, volume: 55 })) },
+  ]) {
+    rerender(pair(tick, bad));
+    expect(status()).toMatch(/incomplete|differ/i);
+    expect(status()).not.toMatch(/%|match/);
+    expect(widths()).toEqual([]);
+  }
 });
