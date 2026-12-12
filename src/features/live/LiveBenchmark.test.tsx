@@ -267,6 +267,7 @@ it('holds the committed result for one second, resets before the second clock an
     '4/4',
     expect.stringMatching(/ s$/),
     '4',
+    '1',
     expect.stringMatching(/ ms$/),
   ]);
   advance(999);
@@ -334,4 +335,32 @@ it('holds the committed result for one second, resets before the second clock an
     click('IBIT');
   });
   expect(screen.queryByText('4/4')).toBeNull();
+});
+
+it('samples requests and commits together and replaces samples with final pass totals', async () => {
+  const { advance } = await openReplay();
+  expect(column(0)).toEqual(['0/4', '—', '—', '—', '—']);
+  expect(column(1)).toEqual(column(0));
+  click('Compare');
+  const progress = screen.getByRole('progressbar', {
+    name: 'Per trade ticks received',
+  });
+  expect(progress.getAttribute('aria-valuemax')).toBe('4');
+  advance(25);
+  expect(column(0)).toEqual(['1/4', '—', '1', '0', '—']);
+  advance(100);
+  expect(progress.getAttribute('aria-valuenow')).toBe('3');
+  expect(column(0)).toEqual(['3/4', '—', '3', '1', '—']);
+  advance(50);
+  const final = column(0);
+  expect(final.slice(2, 4)).toEqual(['4', '3']);
+  advance(1000);
+  advance(25);
+  expect(column(1)).toEqual(['1/4', '—', '0', '0', '—']);
+  advance(100);
+  expect(column(1)).toEqual(['3/4', '—', '2', '1', '—']);
+  advance(60);
+  expect(column(0)).toEqual(final);
+  expect(column(1).slice(2, 4)).toEqual(['4', '3']);
+  expect(column(1)).not.toContain('—');
 });

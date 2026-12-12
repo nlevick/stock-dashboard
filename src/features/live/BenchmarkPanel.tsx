@@ -18,6 +18,7 @@ const decimal = new Intl.NumberFormat('en-US', {
 const metrics = [
   ['Replay duration', 'elapsedMs', (ms: number) => `${decimal(ms / 1_000)} s`],
   ['Chart update requests', 'publishes', formatShareCount],
+  ['React commits', 'commits', formatShareCount],
   [
     'Tick-to-chart latency (p95)',
     'p95TickToChartMs',
@@ -97,11 +98,12 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
   results?: ReplayPair;
   first?: ReplayResult;
   activeMode: PublishMode | 'hold' | null;
-  progress: Pick<ReplayResult, 'ticks' | 'publishes'>;
+  progress: Pick<ReplayResult, 'ticks' | 'publishes' | 'commits'>;
   totalTicks: number;
   onPlayback: () => void;
 }) {
   const heading = useId();
+  const count = totalTicks || REPLAY_TICK_COUNT;
   const results: Partial<ReplayPair> = activeMode
     ? { tick: first }
     : (completed ?? {});
@@ -131,17 +133,23 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         </Button>
       </div>
       <p className="benchmark-intro">
-        Replay the same {formatShareCount(totalTicks || REPLAY_TICK_COUNT)}{' '}
-        trades twice, updating the chart after each trade or grouping trades by
-        screen refresh.
+        Replay the same {formatShareCount(count)} trades twice, updating the
+        chart after each trade or grouping trades by screen refresh.
       </p>
       <table aria-label="Replay results by mode">
         <thead>
           <tr>
             <th scope="col">Metric</th>
             {modes.map(({ mode, label }) => (
-              <th key={mode} scope="col">
+              <th
+                key={mode}
+                scope="col"
+                data-active={mode === activeMode || undefined}
+              >
                 {label}
+                {mode === activeMode && (
+                  <span className="visually-hidden"> running</span>
+                )}
               </th>
             ))}
           </tr>
@@ -149,26 +157,24 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         <tbody>
           <tr>
             <th scope="row">Ticks received</th>
-            {modes.map(({ mode }) => {
+            {modes.map(({ mode, label }) => {
               const active = mode === activeMode;
-              const ticks = active ? progress.ticks : results[mode]?.ticks;
-              const expectedTicks = active
-                ? totalTicks
-                : results[mode]?.expectedTicks;
+              const ticks = active
+                ? progress.ticks
+                : (results[mode]?.ticks ?? 0);
               return (
-                <td
-                  key={mode}
-                  data-empty={ticks == null || undefined}
-                  aria-label={ticks == null ? 'No completed run' : undefined}
-                >
-                  {ticks == null || expectedTicks == null ? (
-                    '—'
-                  ) : (
-                    <>
-                      {formatShareCount(ticks)}/<wbr />
-                      {formatShareCount(expectedTicks)}
-                    </>
-                  )}
+                <td key={mode} data-active={active || undefined}>
+                  {formatShareCount(ticks)}/{formatShareCount(count)}
+                  <span
+                    className="tick-track"
+                    role="progressbar"
+                    aria-label={label + ' ticks received'}
+                    aria-valuemin={0}
+                    aria-valuenow={ticks}
+                    aria-valuemax={count}
+                  >
+                    <span style={{ width: `${(100 * ticks) / count}%` }} />
+                  </span>
                 </td>
               );
             })}
@@ -182,8 +188,8 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
                 const active = mode === activeMode;
                 const result = results[mode];
                 const value = active
-                  ? metric === 'publishes'
-                    ? progress.publishes
+                  ? metric === 'publishes' || metric === 'commits'
+                    ? progress[metric]
                     : undefined
                   : result?.[metric];
                 const emptyLabel = active
@@ -194,6 +200,7 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
                 return (
                   <td
                     key={mode}
+                    data-active={active || undefined}
                     data-empty={value == null || undefined}
                     aria-label={value == null ? emptyLabel : undefined}
                   >
