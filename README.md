@@ -38,7 +38,7 @@ To fetch history from Alpha Vantage in development, set `VITE_ALPHA_VANTAGE_KEY`
 ## Inspect the controls in Storybook
 
 Run `npm ci` in a fresh checkout, then `npm run storybook`.
-Open [Guides → Control baseline](http://localhost:6006/?path=/docs/guides-control-baseline--docs)
+Open [Components → SegmentedControl → Overview](http://localhost:6006/?path=/docs/components-segmentedcontrol--overview)
 to compare the standalone segmented control with the chart toolbar.
 The stories use local state and need no API key or running dashboard.
 

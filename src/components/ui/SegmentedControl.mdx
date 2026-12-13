@@ -1,0 +1,109 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks';
+import * as Segments from './SegmentedControl.stories';
+import * as Toolbar from '../CandlestickChart/ChartControls/ChartControls.stories';
+
+<Meta of={Segments} name="Overview" />
+
+<style>{`
+  .segment-example {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--bg-primary);
+  }
+  .segment-example div:has(> .chart-controls) {
+    max-width: 100%;
+  }
+  @media (max-width: 480px) {
+    .sbdocs-wrapper:has(.segment-example) {
+      padding: 2rem 1.25rem;
+    }
+    .sbdocs-content:has(.segment-example) pre code {
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere;
+    }
+  }
+`}</style>
+
+# SegmentedControl
+
+Choose one option from a short list of visible choices.
+
+<div className="segment-example sb-unstyled">
+  <Story of={Segments.View} />
+</div>
+
+[Open View story](?path=/story/components-segmentedcontrol--view)
+
+## Usage
+
+The parent sets `value` and updates it when `onChange` fires.
+Use checkboxes when people can select more than one option.
+
+```tsx
+import { useState } from 'react';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+
+const options = [
+  { value: 'list', label: 'List' },
+  { value: 'grid', label: 'Grid' },
+] as const;
+
+type View = (typeof options)[number]['value'];
+
+export function ViewPicker() {
+  const [view, setView] = useState<View>('list');
+
+  return (
+    <SegmentedControl
+      label="View"
+      options={options}
+      value={view}
+      onChange={setView}
+    />
+  );
+}
+```
+
+## Icons and keyboard focus
+
+Give each icon a label. In the Chart style group, the button names are
+**Candles**, **Bars** and **Line**.
+
+<div className="segment-example sb-unstyled">
+  <Story of={Segments.IconOptions} autoplay={false} />
+</div>
+
+[Open Icon options story](?path=/story/components-segmentedcontrol--icon-options)
+
+Tab from Candles to Bars. Candles stays selected until you press Space or Enter.
+
+In the dashboard, you can explore the buttons while Compare runs.
+Selecting a different chart style cancels the comparison.
+
+## Chart toolbar
+
+Select **1W**, switch to **Simulated live**, then return to **History**.
+The toolbar remembers your weekly interval.
+
+<div className="segment-example sb-unstyled">
+  <Story of={Toolbar.History} meta={Toolbar} autoplay={false} />
+</div>
+
+[Open History story](?path=/story/patterns-chartcontrols--history)
+
+Open [Narrow container](?path=/story/patterns-chartcontrols--narrow-container)
+to see the toolbar wrap at 320px. Set **Width (px)** to 384. With a mouse,
+all three groups fit on one row. On touchscreens, the larger buttons need two rows.
+
+See the toolbar on the dashboard background in
+[In context](?path=/story/patterns-chartcontrols--in-context).
+
+## Making changes
+
+Change the selected appearance in [SegmentedControl](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/SegmentedControl.css)
+to update every instance. Change when the toolbar wraps in
+[ChartControls](https://github.com/nlevick/stock-dashboard/blob/main/src/components/CandlestickChart/ChartControls/ChartControls.css).
+Check text and icons in both themes, then try the toolbar at a narrow width.
+
+[Selection test](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/SegmentedControl.test.tsx)
+and [replay test](https://github.com/nlevick/stock-dashboard/blob/main/src/features/live/LiveBenchmark.test.tsx)

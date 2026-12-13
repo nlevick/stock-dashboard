@@ -9,6 +9,8 @@ import { OhlcBarIcon } from '@/components/icons/OhlcBarIcon';
 import type { StockInterval } from '@/types/stock';
 import { SegmentedControl } from './SegmentedControl';
 
+type OptionValue = 'list' | 'grid' | StockInterval | ChartView;
+
 const meta = {
   render: function Controlled({ onChange, ...args }) {
     const [value, setValue] = useState(args.value);
@@ -25,11 +27,23 @@ const meta = {
   },
   title: 'Components/SegmentedControl',
   argTypes: { value: { table: { disable: true } } },
-  component: SegmentedControl<StockInterval | ChartView>,
-} satisfies Meta<typeof SegmentedControl<StockInterval | ChartView>>;
+  component: SegmentedControl<OptionValue>,
+} satisfies Meta<typeof SegmentedControl<OptionValue>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const View: Story = {
+  args: {
+    label: 'View',
+    options: [
+      { value: 'list', label: 'List' },
+      { value: 'grid', label: 'Grid' },
+    ],
+    value: 'list',
+    onChange: fn(),
+  },
+};
 
 export const TextOptions: Story = {
   args: {
