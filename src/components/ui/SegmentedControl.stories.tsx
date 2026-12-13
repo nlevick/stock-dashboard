@@ -45,7 +45,7 @@ export const View: Story = {
   },
 };
 
-export const TextOptions: Story = {
+export const KeyboardSelection: Story = {
   args: {
     label: 'Bar interval',
     options: [
@@ -55,10 +55,6 @@ export const TextOptions: Story = {
     value: 'daily',
     onChange: fn(),
   },
-};
-
-export const ControlledSelection: Story = {
-  ...TextOptions,
   play: async ({ args, canvas, userEvent }) => {
     const weekly = canvas.getByRole('button', { name: '1W', pressed: false });
     canvas.getByRole('button', { name: '1D' }).focus();

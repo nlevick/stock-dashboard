@@ -59,7 +59,7 @@ Open each story below and check its **Interactions** panel. Reload the story to 
 
 | Story | Expected result |
 | --- | --- |
-| [Controlled selection](http://localhost:6006/?path=/story/components-segmentedcontrol--controlled-selection) | Tab moves focus to 1W. Space selects it and leaves focus there. |
+| [Keyboard selection](http://localhost:6006/?path=/story/components-segmentedcontrol--keyboard-selection) | Tab moves focus to 1W. Space selects it and leaves focus there. |
 | [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
 | [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces the interval buttons with 1s. History restores 1W. Line stays selected throughout. |
 

@@ -11,12 +11,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Native: Story = {
+export const Default: Story = {
   args: { children: 'Compare' },
 };
 
 export const Disabled: Story = {
-  args: { ...Native.args, disabled: true },
+  args: { ...Default.args, disabled: true },
 };
 
 export const NamedIcon: Story = {

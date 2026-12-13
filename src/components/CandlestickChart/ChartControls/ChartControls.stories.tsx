@@ -91,7 +91,7 @@ export const NarrowContainer: Story = {
   args: { width: 320 },
 };
 
-export const InContext: Story = {
+export const DashboardSurface: Story = {
   parameters: { dashboardSurface: true },
   args: { inContext: true },
 };
