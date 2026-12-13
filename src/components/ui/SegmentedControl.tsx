@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import './SegmentedControl.css';
 import { Button } from './Button/Button';
 
 interface SegmentedOption<Value extends string> {
@@ -25,7 +26,13 @@ export function SegmentedControl<Value extends string>({
   onChange,
 }: SegmentedControlProps<Value>) {
   return (
-    <div className={className} role="group" aria-label={label}>
+    <div
+      className={
+        className ? `segmented-control ${className}` : 'segmented-control'
+      }
+      role="group"
+      aria-label={label}
+    >
       {options.map((option) => (
         <Button
           key={option.value}
