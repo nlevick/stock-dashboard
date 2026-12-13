@@ -23,7 +23,7 @@ function Toolbar({
       className={inContext ? 'glass-panel' : undefined}
       style={{
         containerType: 'inline-size',
-        width: `${width}rem`,
+        width,
         boxSizing: 'content-box',
         padding: inContext ? '1rem' : undefined,
         backgroundColor: inContext ? undefined : 'var(--bg-secondary)',
@@ -46,12 +46,12 @@ function Toolbar({
 const meta = {
   title: 'Patterns/ChartControls',
   component: Toolbar,
-  args: { initialMode: 'history', width: 26 },
+  args: { initialMode: 'history', width: 416 },
   parameters: { controls: { include: /^width\b/i } },
   argTypes: {
     width: {
-      name: 'Width (rem)',
-      control: { type: 'range', min: 16, max: 36, step: 1 },
+      name: 'Width (px)',
+      control: { type: 'range', min: 256, max: 576, step: 1 },
     },
   },
 } satisfies Meta<typeof Toolbar>;
@@ -61,15 +61,22 @@ type Story = StoryObj<typeof meta>;
 
 export const History: Story = {
   play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Line' }));
     await userEvent.click(canvas.getByRole('button', { name: '1W' }));
     await userEvent.click(
       canvas.getByRole('button', { name: 'Simulated live' })
     );
     await expect(canvas.getByText('1s')).toBeVisible();
     await expect(
+      canvas.getByRole('button', { name: 'Line', pressed: true })
+    ).toBeVisible();
+    await expect(
       canvas.queryAllByRole('button', { name: /1D|1W|1s/ })
     ).toHaveLength(0);
     await userEvent.click(canvas.getByRole('button', { name: 'History' }));
+    await expect(
+      canvas.getByRole('button', { name: 'Line', pressed: true })
+    ).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: '1W', pressed: true })
     ).toBeVisible();
@@ -81,7 +88,7 @@ export const SimulatedLive: Story = {
 };
 
 export const NarrowContainer: Story = {
-  args: { width: 24 },
+  args: { width: 320 },
 };
 
 export const InContext: Story = {

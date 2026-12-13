@@ -52,7 +52,7 @@ Open each story below and check its **Interactions** panel. Reload the story to 
 
 Switch the dashboard theme in the toolbar. Inspect hover, selection and keyboard focus
 in each story and review the **Accessibility** panel. In **Patterns → ChartControls → Narrow container**,
-compare 24rem and 26rem in Controls, then repeat with touch emulation.
+start at 320px, then use **Width (px)** to compare 384px and 416px. Repeat with touch emulation.
 
 To check the static catalog from the repository root, run the following commands.
 
