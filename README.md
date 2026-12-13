@@ -2,7 +2,7 @@
 
 A React and TypeScript dashboard for exploring daily and weekly prices for SPY and IBIT. It uses D3 and SVG for interactive charts alongside a sortable price history.
 
-**[Published demo](https://nlevick.github.io/stock-dashboard/)** · [Architecture](src/docs/ARCHITECTURE.md)
+**[Published demo](https://nlevick.github.io/stock-dashboard/)** | [Storybook](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview) | [Architecture](src/docs/ARCHITECTURE.md)
 
 ![SPY price history with a table row pinned to its matching candlestick](src/docs/dashboard.png)
 
@@ -19,6 +19,19 @@ Both passes start with the same 12 candles to the left of **Replay start**. Ever
 
 The summary shows how the **React commits** count changed only if both passes processed every trade and all six candles match. React can combine several requests into one commit. Check **Tick-to-chart latency (p95)** separately. Fewer commits can come with higher, lower or similar latency.
 
+## Design system
+
+The dashboard uses the same [segmented control](src/components/ui/SegmentedControl.tsx)
+for chart mode, interval and style. Try List and Grid in the
+[component overview](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview),
+then use Tab to explore the chart icons. In the dashboard, changing styles interrupts a running comparison. Moving focus leaves it running.
+
+In [Narrow container](https://nlevick.github.io/stock-dashboard/storybook/?path=/story/patterns-chartcontrols--narrow-container),
+the toolbar wraps at 320px. Set **Width (px)** to 384 and compare a mouse with touch emulation.
+At the default font size, the mouse layout fits on one row. The
+[toolbar layout](src/components/CandlestickChart/ChartControls/ChartControls.css)
+moves the mode buttons above the other groups to keep touch targets at least 44px wide and tall.
+
 ## Run locally
 
 Use Node.js 22.12 or later. The production build reads bundled historical snapshots and needs no API key.
@@ -34,3 +47,33 @@ Open `/stock-dashboard/` at the address printed by Vite.
 To fetch history from Alpha Vantage in development, set `VITE_ALPHA_VANTAGE_KEY` in
 `.env.development.local` and run `npm run dev`.
 [Get an API key](https://www.alphavantage.co/support/api-key/)
+
+## Inspect the controls in Storybook
+
+Run `npm ci` in a fresh checkout, then `npm run storybook`.
+Open [Components → SegmentedControl → Overview](http://localhost:6006/?path=/docs/components-segmentedcontrol--overview)
+to compare the standalone segmented control with the chart toolbar.
+The stories use local state and need no API key or running dashboard.
+
+Open each story below and check its **Interactions** panel. Reload the story to replay the steps.
+
+| Story | Expected result |
+| --- | --- |
+| [Keyboard selection](http://localhost:6006/?path=/story/components-segmentedcontrol--keyboard-selection) | Tab moves focus to 1W. Space selects it and leaves focus there. |
+| [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
+| [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces the interval buttons with 1s. History restores 1W. Line stays selected throughout. |
+
+Switch the dashboard theme in the toolbar. Inspect hover, selection and keyboard focus
+in each story and review the **Accessibility** panel. In **Patterns → ChartControls → Narrow container**,
+start at 320px, then use **Width (px)** to compare 384px and 416px. Repeat with touch emulation.
+
+To check the static catalog from the repository root, run the following commands.
+
+```sh
+npm run build-storybook
+python3 -m http.server 6007 --bind 127.0.0.1 --directory storybook-static
+```
+
+Open [the static History story](http://127.0.0.1:6007/?path=/story/patterns-chartcontrols--history)
+and refresh it. The catalog runs independently of the dashboard's `/stock-dashboard/` base.
+Run `npx vitest run` and `npm run build` separately for the dashboard.

@@ -177,6 +177,28 @@ it('compares only matching completed passes and clears the pair on retry', async
   expect(status()).not.toContain('fewer');
 });
 
+it('keeps Compare running until a focused chart style is activated', async () => {
+  const { advance } = await openReplay();
+  click('Compare');
+  advance(25);
+  expect(column(0)[0]).toBe('1/4');
+
+  const line = button('Line');
+  line.focus();
+  advance(100);
+  expect(document.activeElement).toBe(line);
+  expect(column(0)[0]).toBe('3/4');
+  expect(button('Candles').getAttribute('aria-pressed')).toBe('true');
+  expect(line.getAttribute('aria-pressed')).toBe('false');
+
+  fireEvent.click(line);
+  expect(line.getAttribute('aria-pressed')).toBe('true');
+  expect(
+    screen.getByText('Chart style changed. Comparison cancelled.')
+  ).toBeTruthy();
+  expect(button('Compare')).toBeTruthy();
+});
+
 it.each(['tick', 'hold', 'frame'])(
   'cancels during %s without losing focus or keeping a partial pair',
   async (phase) => {
