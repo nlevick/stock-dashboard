@@ -46,7 +46,14 @@ export const TextOptions: Story = {
 export const ControlledSelection: Story = {
   ...TextOptions,
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '1W' }));
+    const weekly = canvas.getByRole('button', { name: '1W', pressed: false });
+    canvas.getByRole('button', { name: '1D' }).focus();
+    await userEvent.tab();
+    await expect(weekly).toHaveFocus();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(weekly).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.keyboard(' ');
+    await expect(weekly).toHaveFocus();
     await expect(args.onChange).toHaveBeenCalledWith('weekly');
     await expect(
       canvas.getByRole('button', { pressed: true })
