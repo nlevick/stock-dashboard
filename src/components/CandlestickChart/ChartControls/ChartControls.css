@@ -79,20 +79,6 @@
   padding: 0.375rem;
 }
 
-.chart-views svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.chart-views rect {
-  fill: currentColor;
-}
-
 @container (max-width: 25rem) {
   .chart-controls {
     --interval-button-width: 2rem;
