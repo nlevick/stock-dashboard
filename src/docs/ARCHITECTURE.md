@@ -27,11 +27,38 @@ style. `Statistic` renders labels and values for the quote and chart readout.
 Features own their layout and domain-specific rendering. `SymbolRail` owns
 `TickerItem`, which composes `Button` with ticker details. The chart owns its
 scales, axes, and SVG marks. Component styles live alongside the components
-that use them. `index.html` loads `theme.css`, which imports those styles and
+that use them. `index.html` loads `theme.css`, which imports feature styles and
 defines light and dark theme tokens, base styles, and focus treatment. The
 dashboard starts in dark mode and the header button switches themes.
 [Dashboard layout](../App/App.css) · [Theme hook](../hooks/useTheme.ts) ·
 [Theme stylesheet](../styles/theme.css)
+
+### Segmented controls
+
+[SegmentedControl](../components/ui/SegmentedControl.tsx) imports its own
+[stylesheet](../components/ui/SegmentedControl.css) for button spacing, target size,
+hover and selection. Each icon sets its own dimensions and inherits the button color.
+The parent supplies the selected value and handles changes. Tab moves focus among
+the buttons without changing which one is pressed. This lets someone inspect
+chart styles during Compare without interrupting the replay.
+
+[ChartControls.css](../components/CandlestickChart/ChartControls/ChartControls.css)
+arranges the groups using the available container width and pointer type.
+The interval slot reserves room for both history buttons even when it shows
+only 1s. When a compact row no longer fits, mode moves above interval and style.
+At very narrow widths, each group gets its own row.
+
+### Storybook and deployment
+
+The [overview](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview)
+uses the same [component examples](../components/ui/SegmentedControl.stories.tsx)
+and [toolbar story](../components/CandlestickChart/ChartControls/ChartControls.stories.tsx)
+as the catalog. They keep state locally. The [preview](../../.storybook/preview.ts)
+loads the dashboard theme so both surfaces use the same colors and focus treatment.
+
+The [Pages workflow](../../.github/workflows/deploy.yml) builds the dashboard into
+`dist/` first, then builds Storybook into `dist/storybook/`. It refreshes history in
+`dist/data/` and uploads the whole site once. Both builds must pass for the site to deploy.
 
 ## Data sources and request budget
 

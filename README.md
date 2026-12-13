@@ -2,7 +2,7 @@
 
 A React and TypeScript dashboard for exploring daily and weekly prices for SPY and IBIT. It uses D3 and SVG for interactive charts alongside a sortable price history.
 
-**[Published demo](https://nlevick.github.io/stock-dashboard/)** · [Architecture](src/docs/ARCHITECTURE.md)
+**[Published demo](https://nlevick.github.io/stock-dashboard/)** | [Storybook](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview) | [Architecture](src/docs/ARCHITECTURE.md)
 
 ![SPY price history with a table row pinned to its matching candlestick](src/docs/dashboard.png)
 
@@ -18,6 +18,19 @@ Can React update the chart less often and still produce identical candles? Choos
 Both passes start with the same 12 candles to the left of **Replay start**. Every trade contributes to one of the six one-second candles on the right. **Cancel** stops the comparison and keeps the last chart on screen. Select **Compare** to start both passes again.
 
 The summary shows how the **React commits** count changed only if both passes processed every trade and all six candles match. React can combine several requests into one commit. Check **Tick-to-chart latency (p95)** separately. Fewer commits can come with higher, lower or similar latency.
+
+## Design system
+
+The dashboard uses the same [segmented control](src/components/ui/SegmentedControl.tsx)
+for chart mode, interval and style. Try List and Grid in the
+[component overview](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview),
+then use Tab to explore the chart icons. In the dashboard, changing styles interrupts a running comparison. Moving focus leaves it running.
+
+In [Narrow container](https://nlevick.github.io/stock-dashboard/storybook/?path=/story/patterns-chartcontrols--narrow-container),
+the toolbar wraps at 320px. Set **Width (px)** to 384 and compare a mouse with touch emulation.
+At the default font size, the mouse layout fits on one row. The
+[toolbar layout](src/components/CandlestickChart/ChartControls/ChartControls.css)
+moves the mode buttons above the other groups to keep touch targets at least 44px wide and tall.
 
 ## Run locally
 
@@ -44,11 +57,11 @@ The stories use local state and need no API key or running dashboard.
 
 Open each story below and check its **Interactions** panel. Reload the story to replay the steps.
 
-| Check | Story | Expected result |
-| --- | --- | --- |
-| T1 | [Controlled selection](http://localhost:6006/?path=/story/components-segmentedcontrol--controlled-selection) | The caller receives `weekly` and only 1W is pressed. |
-| T2 | [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
-| T3 | [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces interval buttons with 1s. History restores 1W. |
+| Story | Expected result |
+| --- | --- |
+| [Controlled selection](http://localhost:6006/?path=/story/components-segmentedcontrol--controlled-selection) | Tab moves focus to 1W. Space selects it and leaves focus there. |
+| [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
+| [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces the interval buttons with 1s. History restores 1W. Line stays selected throughout. |
 
 Switch the dashboard theme in the toolbar. Inspect hover, selection and keyboard focus
 in each story and review the **Accessibility** panel. In **Patterns → ChartControls → Narrow container**,
