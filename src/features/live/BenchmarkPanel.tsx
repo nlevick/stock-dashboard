@@ -52,7 +52,7 @@ function comparisonWarning({ tick, frame }: ReplayPair, count: number) {
     tick.ticks !== tick.expectedTicks ||
     frame.ticks !== frame.expectedTicks
   ) {
-    return 'Incomplete tick counts. Compare again.';
+    return 'Incomplete trade counts. Compare again.';
   }
   if (
     tick.candles.length !== tick.expectedCandles ||
@@ -128,8 +128,8 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         </Button>
       </div>
       <p className="benchmark-intro">
-        Replay the same {formatShareCount(count)} trades twice, updating the
-        chart after each trade or grouping trades by screen refresh.
+        Compare two ways to chart {formatShareCount(count)} trades. Keep this
+        tab visible for about 13 seconds.
       </p>
       <div className="benchmark-results">
         <table aria-label="Replay results by mode">
@@ -152,7 +152,7 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Ticks received</th>
+              <th scope="row">Trades received</th>
               {modes.map(({ mode, label }) => {
                 const active = mode === activeMode;
                 const ticks = active
@@ -164,7 +164,7 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
                     <span
                       className="tick-track"
                       role="progressbar"
-                      aria-label={label + ' ticks received'}
+                      aria-label={'Trades received, ' + label.toLowerCase()}
                       aria-valuemin={0}
                       aria-valuenow={ticks}
                       aria-valuemax={count}

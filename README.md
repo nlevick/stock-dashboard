@@ -10,7 +10,7 @@ I built it as a small, rate-limited API dashboard. Sort and scroll the price his
 
 ## Simulated live
 
-Can React update the chart less often and still produce identical candles? Choose SPY or IBIT, open **Simulated live**, and select **Compare**. Keep the tab visible while the dashboard replays the same 12,000 simulated trades twice.
+Can React update the chart less often and still produce identical candles? Open the [Replay benchmark](https://nlevick.github.io/stock-dashboard/?mode=live), choose SPY or IBIT, and select **Compare**. Keep the tab visible while the dashboard replays the same 12,000 simulated trades twice.
 
 1. **Per trade** requests a chart update after every trade.
 2. After a one-second pause, the chart resets. **Per refresh** groups trades into at most one update request per animation frame.
