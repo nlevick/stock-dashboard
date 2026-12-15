@@ -34,11 +34,16 @@ const noObservations: readonly StockDataPoint[] = [];
 
 function App() {
   const { theme, toggleTheme } = useTheme();
-  const [{ symbol, interval, mode }, setSelection] = useState<Selection>({
-    symbol: instruments[0].symbol,
-    interval: 'daily',
-    mode: 'history',
-  });
+  const [{ symbol, interval, mode }, setSelection] = useState<Selection>(
+    () => ({
+      symbol: instruments[0].symbol,
+      interval: 'daily',
+      mode:
+        new URLSearchParams(window.location.search).get('mode') === 'live'
+          ? 'live'
+          : 'history',
+    })
+  );
   const [results, setResults] = useState<
     Partial<Record<ChartView, ReplayPair>>
   >({});

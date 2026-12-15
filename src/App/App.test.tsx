@@ -19,8 +19,11 @@ vi.mock('@/services/stockApi', () => ({
   fetchReplaySnapshot: vi.fn(),
 }));
 
+const originalUrl = window.location.href;
+
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, '', originalUrl);
   vi.resetAllMocks();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -198,24 +201,58 @@ it('shows an empty-history message and keeps the chart and table panels in place
   expect(screen.queryByRole('table', { name: 'Historical prices' })).toBeNull();
 });
 
-it('cancels a pending replay frame on ticker or source changes and restores historical row inspection', async () => {
-  const snapshot = (symbol: string, interval = 'daily') => {
-    const close = symbol === 'SPY' ? 689.81 : 33.02;
-    return {
-      symbol,
-      data: [
-        interval === 'weekly' ? '2026-11-13' : '2026-11-19',
-        '2026-11-20',
-      ].map((date) => ({
-        date,
-        open: close,
-        low: close,
-        high: close,
-        close,
-        volume: 1,
-      })),
-    };
+const snapshot = (symbol: string, interval = 'daily') => {
+  const close = symbol === 'SPY' ? 689.81 : 33.02;
+  return {
+    symbol,
+    data: [
+      interval === 'weekly' ? '2026-11-13' : '2026-11-19',
+      '2026-11-20',
+    ].map((date) => ({
+      date,
+      open: close,
+      low: close,
+      high: close,
+      close,
+      volume: 1,
+    })),
   };
+};
+
+it('opens a live link ready to compare without loading history', async () => {
+  window.history.replaceState(null, '', '?mode=live');
+  vi.mocked(fetchReplaySnapshot).mockImplementation(async (symbol) =>
+    snapshot(symbol)
+  );
+
+  render(<App />);
+
+  expect(
+    screen.getByRole('button', { name: 'Simulated live', pressed: true })
+  ).toBeTruthy();
+  await screen.findByRole('group', { name: 'Simulated quote' });
+  expect(screen.getByRole('button', { name: 'Compare' })).not.toHaveProperty(
+    'disabled',
+    true
+  );
+  expect(fetchStockData).not.toHaveBeenCalled();
+});
+
+it('starts in History for missing and unknown modes', async () => {
+  vi.mocked(fetchStockData).mockResolvedValue(snapshot('SPY'));
+
+  for (const search of ['', '?mode=unknown']) {
+    window.history.replaceState(null, '', window.location.pathname + search);
+    const { unmount } = render(<App />);
+    expect(
+      screen.getByRole('button', { name: 'History', pressed: true })
+    ).toBeTruthy();
+    await screen.findByRole('table', { name: 'Historical prices' });
+    unmount();
+  }
+});
+
+it('cancels a pending replay frame on ticker or source changes and restores historical row inspection', async () => {
   vi.mocked(fetchStockData).mockImplementation(async (symbol, interval) =>
     snapshot(symbol, interval)
   );
