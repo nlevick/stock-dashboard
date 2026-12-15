@@ -367,7 +367,7 @@ it('samples requests and commits together and replaces samples with final pass t
   expect(column(1)).toEqual(column(0));
   click('Compare');
   const progress = screen.getByRole('progressbar', {
-    name: 'Per trade ticks received',
+    name: 'Trades received, per trade',
   });
   expect(progress.getAttribute('aria-valuemax')).toBe('4');
   advance(25);
