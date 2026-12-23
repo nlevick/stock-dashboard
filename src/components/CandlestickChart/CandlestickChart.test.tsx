@@ -241,7 +241,7 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   vi.stubGlobal('fetch', fetch);
 
   render(<App />);
-  const ticker = screen.getByRole('group', { name: 'Ticker' });
+  const ticker = screen.getByRole('region', { name: 'Symbols' });
   expect(within(ticker).getAllByRole('button')).toEqual([
     within(ticker).getByRole('button', { name: 'SPY' }),
     within(ticker).getByRole('button', { name: 'IBIT' }),
@@ -257,9 +257,9 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
     { name: candleChartLabel },
     requestWait
   );
-  const volumeMarks = (chart: HTMLElement, interval: 'Daily' | 'Weekly') =>
-    chart.querySelectorAll(`[aria-label="${interval} volume"] rect`);
-  expect(volumeMarks(candleChart, 'Daily')).toHaveLength(100);
+  const volumeMarks = (chart: HTMLElement) =>
+    chart.querySelectorAll('.chart-volume');
+  expect(volumeMarks(candleChart)).toHaveLength(100);
   fireEvent.keyDown(candleChart, { key: 'Home' });
   const observation = screen.getByRole('group', {
     name: 'Inspected observation',
@@ -268,22 +268,15 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
 
   fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
   const barLabel = 'OHLC price and volume bar chart';
-  expect(
-    volumeMarks(screen.getByRole('img', { name: barLabel }), 'Daily')
-  ).toHaveLength(100);
+  expect(volumeMarks(screen.getByRole('img', { name: barLabel }))).toHaveLength(
+    100
+  );
   expect(fetch).toHaveBeenCalledTimes(1);
 
   fireEvent.click(screen.getByRole('button', { name: '1W' }));
-  await waitFor(
-    () => expect(volumeMarks(candleChart, 'Weekly')).toHaveLength(100),
-    requestWait
-  );
+  await within(observation).findByText('2025-03-07', {}, requestWait);
+  expect(volumeMarks(candleChart)).toHaveLength(100);
   expect(screen.getByRole('img', { name: barLabel })).toBe(candleChart);
-  expect(
-    within(
-      screen.getByRole('group', { name: 'Inspected observation' })
-    ).getByText('2025-03-07')
-  ).toBeTruthy();
   expect(
     within(screen.getByRole('group', { name: 'Latest close' })).getByText(
       'Mar 12, 2025'
@@ -308,17 +301,13 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   ).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: '1D' }));
-  await waitFor(
-    () => expect(volumeMarks(candleChart, 'Daily')).toHaveLength(100),
-    requestWait
-  );
+  await within(observation).findByText('2025-03-12', {}, requestWait);
+  expect(volumeMarks(candleChart)).toHaveLength(100);
   fireEvent.click(within(ticker).getByRole('button', { name: 'SPY' }));
   await screen.findByRole('heading', { name: 'SPY' }, requestWait);
   fireEvent.click(screen.getByRole('button', { name: '1W' }));
-  await waitFor(
-    () => expect(volumeMarks(candleChart, 'Weekly')).toHaveLength(100),
-    requestWait
-  );
+  await within(observation).findByText('2025-03-07', {}, requestWait);
+  expect(volumeMarks(candleChart)).toHaveLength(100);
 
   expect(
     fetch.mock.calls

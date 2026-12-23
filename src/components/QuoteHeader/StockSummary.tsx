@@ -22,7 +22,7 @@ export function StockSummary({
       <h3 className="visually-hidden" id={heading}>
         {replay ? 'Replay statistics' : 'Daily statistics'}
       </h3>
-      <div className="stock-summary" aria-labelledby={heading}>
+      <div className="stock-summary" role="group" aria-labelledby={heading}>
         {!replay && (
           <dl className="visually-hidden">
             <Statistic
