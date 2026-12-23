@@ -38,11 +38,6 @@ const axisDates = {
     timeZone: 'UTC',
   }),
 };
-const volumeLabels: Record<ChartSource, string> = {
-  daily: 'Daily volume',
-  weekly: 'Weekly volume',
-  live: 'Simulated one-second volume',
-};
 const chartLabels: Record<ChartView, string> = {
   candles: 'Candlestick price and volume chart',
   bars: 'OHLC price and volume bar chart',
@@ -129,7 +124,7 @@ export function CandlestickPlot({
           </text>
         </g>
       )}
-      <g aria-label={volumeLabels[interval]}>
+      <g>
         {data.map(({ date, open, close, volume: shareVolume }) => (
           <rect
             key={date}
