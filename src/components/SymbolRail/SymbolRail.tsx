@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { instruments, type InstrumentSymbol } from '@/data/instruments';
 
 import { TickerItem } from './TickerItem';
@@ -8,9 +10,11 @@ interface SymbolRailProps {
 }
 
 export function SymbolRail({ symbol, onSelect }: SymbolRailProps) {
+  const heading = useId();
+
   return (
-    <div className="symbol-rail glass-panel" role="group" aria-label="Ticker">
-      <h2>Symbols</h2>
+    <section className="symbol-rail glass-panel" aria-labelledby={heading}>
+      <h2 id={heading}>Symbols</h2>
       {instruments.map((instrument) => (
         <TickerItem
           key={instrument.symbol}
@@ -20,6 +24,6 @@ export function SymbolRail({ symbol, onSelect }: SymbolRailProps) {
           onSelect={() => onSelect(instrument.symbol)}
         />
       ))}
-    </div>
+    </section>
   );
 }

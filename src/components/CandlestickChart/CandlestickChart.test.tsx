@@ -241,7 +241,7 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   vi.stubGlobal('fetch', fetch);
 
   render(<App />);
-  const ticker = screen.getByRole('group', { name: 'Ticker' });
+  const ticker = screen.getByRole('region', { name: 'Symbols' });
   expect(within(ticker).getAllByRole('button')).toEqual([
     within(ticker).getByRole('button', { name: 'SPY' }),
     within(ticker).getByRole('button', { name: 'IBIT' }),
