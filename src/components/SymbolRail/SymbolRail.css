@@ -1,23 +1,23 @@
 .symbol-rail {
   display: grid;
   align-self: start;
-  gap: 0.375rem;
-  padding: 0.75rem;
+  gap: var(--space-6);
+  padding: var(--space-12);
 }
 
 .symbol-rail h2 {
-  padding: 0.75rem 0.75rem 0.875rem;
+  padding: var(--space-6) var(--space-12);
   color: var(--text-secondary);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font: var(--type-label);
+  line-height: 1.5rem;
 }
 
 .symbol-rail button {
   min-width: 0;
   min-height: 3.25rem;
-  padding-inline: 0.75rem;
+  padding-inline: var(--space-12);
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--corner-control);
   background: transparent;
   text-align: start;
   color: inherit;
@@ -33,14 +33,14 @@
 }
 
 .symbol-rail strong {
-  font-weight: 500;
-  font-size: 0.9375rem;
+  display: block;
+  font: var(--type-value);
 }
 
 @media (max-width: 760px) {
   .symbol-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 0.3125rem;
+    padding: var(--space-4);
   }
 
   .symbol-rail h2 {
