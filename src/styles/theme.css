@@ -13,47 +13,76 @@
 @import '../features/live/BenchmarkPanel.css';
 
 :root {
+  --navy-50: #fafdff;
+  --navy-100: #eef4fb;
+  --navy-150: #ebf1f9;
+  --navy-300: #a7b6cd;
+  --navy-600: #485f79;
+  --navy-800: #1a3048;
+  --navy-850: #1b2a40;
+  --navy-900: #172335;
+  --navy-950: #0e1623;
+  --blue-100: #e1ecf9;
+  --blue-150: #ccdef3;
+  --blue-200: #b6d0fa;
+  --blue-300: #94bcf5;
+  --blue-400: #79a0d6;
+  --blue-600: #4a78a9;
+  --blue-700: #2d5c8d;
+  --green-300: #63ddbc;
+  --green-700: #087c62;
+  --red-300: #ff8ca3;
+  --red-700: #be2f32;
+}
+
+:root {
   color-scheme: dark;
   scrollbar-gutter: stable;
-  --bg-primary: #0e1623;
-  --bg-secondary: #172335;
-  --text-primary: #eef4fb;
-  --text-secondary: #a7b6cd;
-  --accent: #b6d0fa;
-  --chart-up: #63ddbc;
-  --chart-down: #ff8ca3;
-  --chart-grid: rgb(148 188 245 / 24%);
+  --bg-primary: var(--navy-950);
+  --bg-secondary: var(--navy-900);
+  --text-primary: var(--navy-100);
+  --text-secondary: var(--navy-300);
+  --accent: var(--blue-200);
+  --chart-up: var(--green-300);
+  --chart-down: var(--red-300);
+  --chart-grid: color-mix(in srgb, var(--blue-300) 24%, transparent);
   --volume-opacity: 0.36;
-  --selected-surface: rgb(148 188 245 / 22%);
-  --selected-edge: #79a0d6;
-  --control-surface: rgb(148 188 245 / 5%);
-  --control-hover: rgb(148 188 245 / 14%);
-  --glass-surface: rgb(27 42 64 / 57%);
-  --panel-edge: rgb(148 188 245 / 13%);
-  --panel-shadow: rgb(14 22 35 / 40%);
-  --row-surface: rgb(148 188 245 / 4%);
-  --page-surface: radial-gradient(ellipse at 20% 0%, #1b2a40, transparent 65%);
+  --status-error: var(--red-300);
+  --selected-surface: color-mix(in srgb, var(--blue-300) 22%, transparent);
+  --selected-edge: var(--blue-400);
+  --control-surface: color-mix(in srgb, var(--blue-300) 5%, transparent);
+  --control-hover: color-mix(in srgb, var(--blue-300) 14%, transparent);
+  --glass-surface: color-mix(in srgb, var(--navy-850) 57%, transparent);
+  --panel-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
+  --panel-shadow: color-mix(in srgb, var(--navy-950) 40%, transparent);
+  --row-surface: color-mix(in srgb, var(--blue-300) 4%, transparent);
+  --page-surface: radial-gradient(
+    ellipse at 20% 0%,
+    var(--navy-850),
+    transparent 65%
+  );
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg-primary: #ebf1f9;
-  --bg-secondary: #fafdff;
-  --text-primary: #1a3048;
-  --text-secondary: #485f79;
-  --accent: #2d5c8d;
-  --chart-up: #087c62;
-  --chart-down: #be2f32;
-  --chart-grid: rgb(45 92 141 / 24%);
+  --bg-primary: var(--navy-150);
+  --bg-secondary: var(--navy-50);
+  --text-primary: var(--navy-800);
+  --text-secondary: var(--navy-600);
+  --accent: var(--blue-700);
+  --chart-up: var(--green-700);
+  --chart-down: var(--red-700);
+  --chart-grid: color-mix(in srgb, var(--blue-700) 24%, transparent);
   --volume-opacity: 0.31;
-  --selected-surface: #ccdef3;
-  --selected-edge: #4a78a9;
-  --control-surface: #eef4fb;
-  --control-hover: #e1ecf9;
-  --glass-surface: rgb(250 253 255 / 85%);
-  --panel-edge: rgb(74 120 169 / 24%);
-  --panel-shadow: rgb(45 92 141 / 8%);
-  --row-surface: #ebf1f9;
+  --status-error: var(--red-700);
+  --selected-surface: var(--blue-150);
+  --selected-edge: var(--blue-600);
+  --control-surface: var(--navy-100);
+  --control-hover: var(--blue-100);
+  --glass-surface: color-mix(in srgb, var(--navy-50) 85%, transparent);
+  --panel-edge: color-mix(in srgb, var(--blue-600) 24%, transparent);
+  --panel-shadow: color-mix(in srgb, var(--blue-700) 8%, transparent);
+  --row-surface: var(--navy-150);
   --page-surface: none;
 }
 
