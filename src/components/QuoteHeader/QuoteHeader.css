@@ -1,4 +1,6 @@
 .quote-symbol {
+  width: fit-content;
+  border-radius: var(--corner-control);
   font: var(--type-title);
   letter-spacing: -0.025em;
 }
@@ -16,6 +18,10 @@
   align-items: baseline;
   gap: 0 var(--space-12);
   min-block-size: 3.4375rem;
+}
+
+.quote-price-line .data-status button {
+  order: -1;
 }
 
 .quote-identity {
@@ -67,6 +73,14 @@
 
   .quote-header:has(.data-status) {
     align-items: end;
+  }
+
+  .quote-price-line .data-status {
+    align-items: center;
+  }
+
+  .quote-price-line .data-status button {
+    align-self: start;
   }
 }
 

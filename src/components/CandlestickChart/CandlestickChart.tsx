@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 
 import { Statistic } from '@/components/ui/Statistic/Statistic';
@@ -30,6 +31,7 @@ interface CandlestickChartProps {
   running?: boolean;
   loading?: boolean;
   status?: ReactNode;
+  chartRef?: RefObject<SVGSVGElement>;
   // A new object represents a new table activation, even for the same date.
   tablePin?: { date: string };
   onTablePinClear?: () => void;
@@ -106,10 +108,12 @@ export function CandlestickChart({
   running = false,
   loading = false,
   status,
+  chartRef: sharedChartRef,
   tablePin,
   onTablePinClear,
 }: CandlestickChartProps) {
-  const chartRef = useRef<SVGSVGElement>(null);
+  const ownChartRef = useRef<SVGSVGElement>(null);
+  const chartRef = sharedChartRef ?? ownChartRef;
   const instructionsId = useId();
   const [{ width, height }, setSize] = useState({
     width: CHART_WIDTH,
@@ -165,7 +169,7 @@ export function CandlestickChart({
     const observer = new ResizeObserver(measureChart);
     observer.observe(chart);
     return () => observer.disconnect();
-  }, []);
+  }, [chartRef]);
 
   function inspect(index: number, source: ObservationSelection['source']) {
     const observation = data[index];

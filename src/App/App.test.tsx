@@ -374,3 +374,49 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
     ).toBeTruthy();
   }
 });
+
+it.each([
+  ['daily history', '', '1D', 'Retry', 'img'],
+  ['the daily close', '', '1W', 'Retry daily close', 'heading'],
+  ['the replay', '?mode=live', 'Candles', 'Retry', 'img'],
+] as const)(
+  'keeps focus on Retry until %s loads, then moves it to the content',
+  async (_, search, view, retryName, contentRole) => {
+    window.history.replaceState(null, '', window.location.pathname + search);
+    let fail!: () => void;
+    let load!: () => void;
+    const request = () =>
+      new Promise<StockData>((resolve, reject) => {
+        fail = () => reject(new Error());
+        load = () => resolve(snapshot('SPY'));
+      });
+    vi.mocked(fetchReplaySnapshot).mockImplementation(request);
+    vi.mocked(fetchStockData).mockImplementation((symbol, interval) =>
+      interval === 'weekly'
+        ? Promise.resolve(snapshot(symbol, interval))
+        : request()
+    );
+    render(<App />);
+    const press = (button: HTMLElement) =>
+      act(async () => void fireEvent.click(button));
+    await press(screen.getByRole('button', { name: view }));
+    await act(async () => fail());
+
+    const retry = screen.getByRole('button', { name: retryName });
+    retry.focus();
+    await press(retry);
+    expect(retry.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(retry);
+    await act(async () => fail());
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(document.activeElement).toBe(retry);
+
+    await press(retry);
+    await act(async () => load());
+    const content =
+      contentRole === 'img'
+        ? screen.getByRole('img')
+        : screen.getByRole('heading', { name: 'SPY' });
+    expect(document.activeElement).toBe(content);
+  }
+);

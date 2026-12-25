@@ -54,7 +54,16 @@
   text-align: center;
 }
 
-.chart-status .data-status-loading {
+.chart-status .data-status:has(button) {
+  grid-template-rows: calc(50% - var(--space-12)) auto;
+  block-size: 100%;
+}
+
+.chart-status .data-status:has(button) p {
+  align-self: end;
+}
+
+.chart-plot[data-empty='false'] .data-status-loading {
   padding: var(--space-6) var(--space-12);
   border-radius: var(--corner-control);
   background: var(--bg-secondary);

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { CandlestickChart } from '@/components/CandlestickChart/CandlestickChart';
 import type {
@@ -53,12 +53,18 @@ function App() {
     series: string;
     date: string;
   } | null>(null);
+  const symbolRef = useRef<HTMLHeadingElement>(null);
+  const chartRef = useRef<SVGSVGElement>(null);
   const live = mode === 'live';
   const daily = useStockData(live ? null : symbol);
   const weekly = useStockData(
     !live && interval === 'weekly' ? symbol : null,
     'weekly'
   );
+  const [retriedQuote, setRetriedQuote] = useState<InstrumentSymbol | null>(
+    null
+  );
+  if (retriedQuote && !daily.loading) setRetriedQuote(null);
   const active = interval === 'daily' ? daily : weekly;
   // Weekly history and the daily quote can arrive at different times.
   const pending = daily.loading || active.loading;
@@ -116,20 +122,28 @@ function App() {
         quote: (
           <QuoteHeader
             symbol={displayed.symbol}
+            symbolRef={symbolRef}
             latest={quote[quote.length - 1]}
             previous={quote[quote.length - 2]}
             status={
               interval === 'weekly' &&
               !showingPrevious &&
               quote.length === 0 &&
-              (!daily.loading || !historyLoading) && (
+              (!daily.loading ||
+                !historyLoading ||
+                retriedQuote === symbol) && (
                 <DataStatus
+                  key={symbol}
                   loading={daily.loading}
                   error={daily.error}
                   empty
                   emptyMessage="Daily close unavailable."
                   errorLabel="Daily close unavailable"
-                  retry={() => retry(daily.retry)}
+                  contentRef={symbolRef}
+                  retry={() => {
+                    setRetriedQuote(symbol);
+                    retry(daily.retry);
+                  }}
                   retryLabel="Retry daily close"
                 />
               )
@@ -142,10 +156,12 @@ function App() {
             interval={displayed.interval}
             view={view}
             loading={historyLoading}
+            chartRef={chartRef}
             tablePin={activePin}
             onTablePinClear={() => setTablePin(null)}
             status={
               <DataStatus
+                key={`${symbol}-${interval}`}
                 loading={historyLoading}
                 error={active.error}
                 empty={history.length === 0}
@@ -155,6 +171,7 @@ function App() {
                     ? 'Weekly history unavailable'
                     : 'Daily history unavailable'
                 }
+                contentRef={chartRef}
                 retry={() => retry(active.retry)}
               />
             }
