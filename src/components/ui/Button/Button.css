@@ -33,6 +33,7 @@
 }
 
 .ui-button-outline {
+  min-width: 2rem;
   min-height: 2rem;
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -43,6 +44,10 @@
   flex: none;
   inline-size: 0.875rem;
   block-size: 0.875rem;
+}
+
+.ui-button-default:not(.ui-button-icon-only) > svg:first-child {
+  margin-inline-end: var(--space-6);
 }
 
 .ui-button-icon-only {
@@ -80,15 +85,15 @@
   outline-offset: 2px;
 }
 
-.ui-button:disabled {
+.ui-button:is(:disabled, [aria-disabled='true']):not(.ui-button-pending) {
   opacity: 0.5;
 }
 
-.ui-button[aria-disabled='true'] {
+.ui-button.ui-button-pending {
   color: var(--text-secondary);
 }
 
-.ui-button-outline[aria-disabled='true'] {
+.ui-button-outline.ui-button-pending {
   box-shadow: inset 0 0 0 1px var(--control-edge);
 }
 

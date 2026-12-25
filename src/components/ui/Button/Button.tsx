@@ -28,6 +28,7 @@ export function Button({
     'ui-button',
     `ui-button-${variant}`,
     !children && 'ui-button-icon-only',
+    pending && 'ui-button-pending',
     className,
   ];
 
