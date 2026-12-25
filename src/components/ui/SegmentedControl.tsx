@@ -36,7 +36,6 @@ export function SegmentedControl<Value extends string>({
       {options.map((option) => (
         <Button
           key={option.value}
-          variant="bare"
           aria-pressed={value === option.value}
           title={option.title}
           onClick={() => onChange(option.value)}

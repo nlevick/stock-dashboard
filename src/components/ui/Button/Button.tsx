@@ -8,7 +8,7 @@ type ButtonContent =
 
 type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> &
   ButtonContent & {
-    variant?: 'control' | 'outline' | 'bare';
+    variant?: 'default' | 'control' | 'outline';
     pending?: boolean;
   };
 
@@ -20,7 +20,7 @@ export function Button({
   onClick,
   pending = false,
   type = 'button',
-  variant = 'control',
+  variant = 'default',
   ...props
 }: ButtonProps) {
   const blocked = pending || ariaDisabled === true || ariaDisabled === 'true';

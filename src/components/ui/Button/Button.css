@@ -7,7 +7,7 @@
   cursor: pointer;
 }
 
-.ui-button-bare {
+.ui-button-default {
   background: transparent;
   color: inherit;
 }
