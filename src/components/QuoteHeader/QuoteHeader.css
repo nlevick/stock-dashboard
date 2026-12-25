@@ -18,10 +18,6 @@
   min-block-size: 3.4375rem;
 }
 
-.quote-price-line .data-status button {
-  white-space: nowrap;
-}
-
 .quote-identity {
   display: grid;
   gap: var(--space-4);

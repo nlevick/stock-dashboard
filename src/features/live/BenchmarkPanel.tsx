@@ -119,6 +119,7 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
       <div className="benchmark-heading">
         <h2 id={heading}>Replay benchmark</h2>
         <Button
+          variant="control"
           className="benchmark-playback"
           disabled={!totalTicks}
           onClick={onPlayback}

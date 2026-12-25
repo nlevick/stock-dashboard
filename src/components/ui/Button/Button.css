@@ -95,3 +95,11 @@
     min-height: 44px;
   }
 }
+
+@media (forced-colors: active) {
+  .ui-button-control,
+  .ui-button-outline,
+  .ui-button[aria-pressed='true'] {
+    border: 1px solid;
+  }
+}

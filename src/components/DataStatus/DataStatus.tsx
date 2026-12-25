@@ -1,3 +1,4 @@
+import { RetryIcon } from '@/components/icons/RetryIcon';
 import { Button } from '@/components/ui/Button/Button';
 import type { ApiError } from '@/types/error';
 
@@ -34,7 +35,8 @@ export function DataStatus({
       <p role={error ? 'alert' : 'status'}>
         {error ? `${errorLabel}. ${error.message}` : emptyMessage}
       </p>
-      <Button className="data-status-retry" onClick={retry}>
+      <Button variant="outline" onClick={retry}>
+        <RetryIcon />
         {retryLabel}
       </Button>
     </div>

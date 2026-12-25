@@ -1,9 +1,16 @@
 .stock-table-scroll {
   --stock-row-height: 1.875rem;
   min-width: 0;
-  max-block-size: min(
-    calc(var(--header-row-height) + 5 * var(--stock-row-height)),
-    max(9rem, 28dvh)
+  max-block-size: calc(
+    var(--header-row-height) +
+      min(
+        5 * var(--stock-row-height),
+        round(
+          down,
+          max(9rem, 28dvh) - var(--header-row-height),
+          var(--stock-row-height)
+        )
+      )
   );
   margin-inline: calc(-1 * var(--cell-inset));
   overflow: auto;
@@ -40,29 +47,37 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+  .stock-history tbody tr:has(.stock-table-date):hover {
+    background: var(--control-hover);
+  }
+}
+
+.stock-history tbody tr:has(.stock-table-date):active {
+  background: var(--control-pressed);
+}
+
 .stock-history tbody tr:has(.stock-table-date[aria-current='true']) {
   background: var(--selected-surface);
+  box-shadow: inset 0 0 0 1px var(--selected-edge);
 }
 
 .stock-table-date {
   padding: 0;
-  border: 0;
   background: transparent;
   color: inherit;
+  translate: none;
 }
 
 .stock-history thead button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-4) 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
+  margin-inline: calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
 }
 
-.stock-history th[aria-sort] button {
+.stock-history th[aria-sort] button:not(:active) {
   color: var(--accent);
 }
 
@@ -73,5 +88,34 @@
 @media (max-width: 760px) {
   .stock-history th:first-child {
     width: 7.25rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .stock-history {
+    --header-row-height: 44px;
+  }
+
+  .stock-table-scroll {
+    --stock-row-height: 44px;
+  }
+
+  .stock-history :is(thead, tbody) th {
+    padding-block: 0;
+  }
+
+  .stock-history th button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .stock-history thead th:not(:first-child) button {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .stock-history thead button:focus-visible {
+    outline-offset: -2px;
   }
 }

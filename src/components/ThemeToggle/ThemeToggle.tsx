@@ -14,6 +14,7 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
 
   return (
     <Button
+      variant="control"
       className="theme-toggle"
       aria-label={label}
       title={label}

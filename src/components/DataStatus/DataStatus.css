@@ -12,20 +12,10 @@
 }
 
 .data-status [role='alert'] {
-  color: var(--chart-down);
+  color: var(--status-error);
 }
 
-.data-status-retry {
-  border: 1px solid currentColor;
-  border-radius: var(--corner-control);
-  padding: var(--space-6) var(--space-12);
-  background: transparent;
-  color: var(--accent);
-  font: var(--type-label);
-}
-
-@media (pointer: coarse) {
-  .data-status-retry {
-    min-height: 44px;
-  }
+.data-status svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
 }
