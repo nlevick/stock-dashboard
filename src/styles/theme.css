@@ -31,6 +31,7 @@
   --navy-950: #0e1623;
   --blue-100: #e1ecf9;
   --blue-150: #ccdef3;
+  --blue-175: #bad4f1;
   --blue-200: #b6d0fa;
   --blue-300: #94bcf5;
   --blue-400: #79a0d6;
@@ -102,6 +103,7 @@
   --selected-edge: var(--blue-400);
   --control-surface: color-mix(in srgb, var(--blue-300) 5%, transparent);
   --control-hover: color-mix(in srgb, var(--blue-300) 14%, transparent);
+  --control-pressed: var(--navy-950);
   --glass-surface: color-mix(in srgb, var(--navy-850) 57%, transparent);
   --panel-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
   --panel-shadow: color-mix(in srgb, var(--navy-950) 40%, transparent);
@@ -129,6 +131,7 @@
   --selected-edge: var(--blue-600);
   --control-surface: var(--navy-100);
   --control-hover: var(--blue-100);
+  --control-pressed: var(--blue-175);
   --glass-surface: color-mix(in srgb, var(--navy-50) 85%, transparent);
   --panel-edge: color-mix(in srgb, var(--blue-600) 24%, transparent);
   --panel-shadow: color-mix(in srgb, var(--blue-700) 8%, transparent);

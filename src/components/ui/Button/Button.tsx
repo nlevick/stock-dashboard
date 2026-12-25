@@ -1,14 +1,21 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
+interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
+  variant?: 'control' | 'outline' | 'bare';
+}
+
 export function Button({
   className,
   type = 'button',
+  variant = 'bare',
   ...props
-}: ComponentPropsWithoutRef<'button'>) {
+}: ButtonProps) {
+  const classes = `ui-button ui-button-${variant}`;
+
   return (
     <button
       {...props}
-      className={className ? `ui-button ${className}` : 'ui-button'}
+      className={className ? `${classes} ${className}` : classes}
       type={type}
     />
   );
