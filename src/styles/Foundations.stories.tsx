@@ -2,54 +2,122 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@/components/ui/Button/Button';
 
-const meta = { title: 'Foundations' } satisfies Meta;
+const meta = {
+  title: 'Foundations',
+  parameters: { controls: { disable: true } },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function readDeclarations(selector: string) {
+  return [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules])
+    .filter(
+      (rule): rule is CSSStyleRule =>
+        rule instanceof CSSStyleRule && rule.selectorText === selector
+    )
+    .flatMap(({ style }) =>
+      [...style]
+        .filter((name) => name.startsWith('--'))
+        .map((name) => ({ name, value: style.getPropertyValue(name).trim() }))
+    );
+}
+
+function readSteps(prefix: string) {
+  return readDeclarations(':root').filter(({ name }) =>
+    name.startsWith(prefix)
+  );
+}
+
+const swatchStyle = {
+  display: 'block',
+  width: '3rem',
+  height: '2rem',
+  border: '1px solid var(--panel-edge)',
+} as const;
+
 export const Colors: Story = {
+  render: () => {
+    const dark = new Map(
+      readDeclarations(':root').map(({ name, value }) => [name, value])
+    );
+    return (
+      <dl style={{ display: 'grid', gap: 'var(--space-16)' }}>
+        {readDeclarations('[data-theme="light"]')
+          .filter(({ name }) => dark.get(name)?.includes('var('))
+          .map(({ name, value }) => (
+            <div
+              key={name}
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 'var(--space-8) var(--space-16)',
+              }}
+            >
+              <dt
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-12)',
+                  width: '15rem',
+                }}
+              >
+                <span style={{ ...swatchStyle, background: `var(${name})` }} />
+                <code>{name}</code>
+              </dt>
+              <dd>
+                Dark <code>{dark.get(name)}</code>
+                <br />
+                Light <code>{value}</code>
+              </dd>
+            </div>
+          ))}
+      </dl>
+    );
+  },
+};
+
+export const Palette: Story = {
   render: () => (
-    <dl style={{ display: 'grid', gap: '0.75rem' }}>
-      {[
-        '--bg-primary',
-        '--bg-secondary',
-        '--text-primary',
-        '--text-secondary',
-        '--accent',
-        '--chart-up',
-        '--chart-down',
-        '--control-surface',
-        '--control-hover',
-        '--selected-surface',
-        '--selected-edge',
-      ].map((token) => (
-        <div
-          key={token}
-          style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}
-        >
-          <dt style={{ width: '12rem' }}>
-            <code>{token}</code>
+    <ul
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(8rem, 1fr))',
+        gap: 'var(--space-16)',
+        margin: 0,
+        padding: 0,
+        listStyle: 'none',
+      }}
+    >
+      {readDeclarations(':root')
+        .filter(({ value }) => value.startsWith('#'))
+        .map(({ name, value }) => (
+          <li key={name}>
+            <span
+              style={{ ...swatchStyle, width: '100%', background: value }}
+            />
+            <code>{name}</code>
+            <br />
+            <code>{value}</code>
+          </li>
+        ))}
+    </ul>
+  ),
+};
+
+export const Typography: Story = {
+  render: () => (
+    <dl style={{ display: 'grid', gap: 'var(--space-16)' }}>
+      {readSteps('--type-').map(({ name, value }) => (
+        <div key={name}>
+          <dt>
+            <code>{name}</code> <code>{value}</code>
           </dt>
           <dd
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              flexWrap: 'wrap',
-            }}
+            style={{ font: `var(${name})`, fontVariantNumeric: 'tabular-nums' }}
           >
-            <span
-              style={{
-                width: '3rem',
-                height: '2rem',
-                background: `var(${token})`,
-                border: '1px solid var(--panel-edge)',
-              }}
-            />
-            <code>
-              {getComputedStyle(document.documentElement).getPropertyValue(
-                token
-              )}
-            </code>
+            Latest close $582.34
           </dd>
         </div>
       ))}
@@ -57,42 +125,108 @@ export const Colors: Story = {
   ),
 };
 
-export const Typography: Story = {
+export const Spacing: Story = {
   render: () => (
-    <div style={{ display: 'grid', gap: '1rem' }}>
-      <h1>Price history</h1>
-      <p>Latest close</p>
-      <p style={{ color: 'var(--text-secondary)' }}>Previous session</p>
-      <p style={{ fontVariantNumeric: 'tabular-nums' }}>$582.34 (+1.08%)</p>
+    <dl style={{ display: 'grid', gap: 'var(--space-12)' }}>
+      {readSteps('--space-').map(({ name, value }) => (
+        <div key={name}>
+          <dt>
+            <code>{name}</code> <code>{value}</code>
+          </dt>
+          <dd
+            style={{
+              width: `var(${name})`,
+              height: '1rem',
+              background: 'var(--accent)',
+            }}
+          />
+        </div>
+      ))}
+    </dl>
+  ),
+};
+
+export const Corners: Story = {
+  render: () => (
+    <dl style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-24)' }}>
+      {readSteps('--corner-').map(({ name, value }) => (
+        <div key={name}>
+          <dt>
+            <code>{name}</code> <code>{value}</code>
+          </dt>
+          <dd
+            style={{
+              width: '5rem',
+              height: '5rem',
+              marginTop: 'var(--space-8)',
+              borderRadius: `var(${name})`,
+              background: 'var(--selected-surface)',
+              boxShadow: 'inset 0 0 0 1px var(--selected-edge)',
+            }}
+          />
+        </div>
+      ))}
+    </dl>
+  ),
+};
+
+export const Motion: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-16)' }}>
+      <dl style={{ display: 'grid', gap: 'var(--space-8)' }}>
+        {readSteps('--motion-').map(({ name, value }) => (
+          <div key={name} style={{ display: 'flex', gap: 'var(--space-16)' }}>
+            <dt>
+              <code>{name}</code>
+            </dt>
+            <dd>
+              <code>{value}</code>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div style={{ display: 'flex', gap: 'var(--space-16)' }}>
+        <Button variant="control">Hover or press</Button>
+        <Button variant="control" pending>
+          Pending
+        </Button>
+      </div>
+      <p>With reduced motion on, buttons change at once and nothing spins.</p>
     </div>
   ),
 };
 
 export const InteractionStates: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 'var(--space-16)',
+        flexWrap: 'wrap',
+      }}
+    >
       {[
-        ['Default', 'control-surface'],
-        ['Hover', 'control-hover'],
-        ['Selected', 'selected-surface'],
-      ].map(([label, token]) => (
+        ['Enabled', '--control-surface', '--text-secondary', '--control-edge'],
+        ['Hover', '--control-hover', '--text-primary', '--control-edge'],
+        ['Pressed', '--control-pressed', '--text-primary', '--control-edge'],
+        ['Selected', '--selected-surface', '--accent', '--selected-edge'],
+      ].map(([label, surface, text, edge]) => (
         <span
-          key={token}
+          key={label}
           style={{
-            padding: '0.5rem',
-            background: `var(--${token})`,
-            color:
-              label !== 'Default' ? 'var(--accent)' : 'var(--text-secondary)',
-            boxShadow:
-              label === 'Selected'
-                ? 'inset 0 0 0 1px var(--selected-edge)'
-                : undefined,
+            padding: 'var(--space-8) var(--space-12)',
+            borderRadius: 'var(--corner-control)',
+            background: `var(${surface})`,
+            color: `var(${text})`,
+            boxShadow: `inset 0 0 0 1px var(${edge})`,
+            font: 'var(--type-label)',
           }}
         >
           {label}
         </span>
       ))}
-      <Button>Tab here for focus</Button>
+      <Button variant="control">Tab here for focus</Button>
     </div>
   ),
 };
