@@ -403,8 +403,10 @@ it.each([
     await act(async () => fail());
 
     const retry = screen.getByRole('button', { name: retryName });
+    const liveRegions = screen.getAllByRole('status');
     retry.focus();
     await press(retry);
+    expect(liveRegions).toContain(screen.getByText('Loading...'));
     expect(retry.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(retry);
     await act(async () => fail());

@@ -59,7 +59,7 @@
   block-size: 100%;
 }
 
-.chart-status .data-status:has(button) p {
+.chart-status .data-status:has(button) .data-status-message {
   align-self: end;
 }
 

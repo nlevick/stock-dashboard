@@ -43,21 +43,19 @@ export function DataStatus({
 
   if (!loading && !error && !empty) return null;
 
-  const role = error && !loading ? 'alert' : 'status';
-
   return (
     <div className="data-status">
-      <p
-        key={role}
-        className={loading ? 'data-status-loading' : undefined}
-        role={role}
-      >
-        {loading
-          ? 'Loading...'
-          : error
-            ? `${errorLabel}. ${error.message}`
-            : emptyMessage}
-      </p>
+      <div className="data-status-message">
+        <p
+          className={loading ? 'data-status-loading' : undefined}
+          role="status"
+        >
+          {loading ? 'Loading...' : !error && emptyMessage}
+        </p>
+        {error && !loading && (
+          <p role="alert">{`${errorLabel}. ${error.message}`}</p>
+        )}
+      </div>
       {(!loading || pressedRetry) && (
         <Button
           variant="outline"
