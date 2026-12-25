@@ -28,7 +28,7 @@
   min-width: 2.25rem;
   min-height: 2.25rem;
   background: var(--control-surface);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
   color: var(--text-secondary);
 }
 
@@ -89,7 +89,7 @@
 }
 
 .ui-button-outline[aria-disabled='true'] {
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
 }
 
 @keyframes ui-button-spin {

@@ -93,6 +93,7 @@
   --text-primary: var(--navy-100);
   --text-secondary: var(--navy-300);
   --accent: var(--blue-200);
+  --focus-ring: var(--blue-200);
   --chart-up: var(--green-300);
   --chart-down: var(--red-300);
   --chart-grid: color-mix(in srgb, var(--blue-300) 24%, transparent);
@@ -101,6 +102,7 @@
   --selected-surface: color-mix(in srgb, var(--blue-300) 22%, transparent);
   --selected-edge: var(--blue-400);
   --control-surface: color-mix(in srgb, var(--blue-300) 5%, transparent);
+  --control-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
   --control-hover: color-mix(in srgb, var(--blue-300) 14%, transparent);
   --control-pressed: var(--navy-950);
   --glass-surface: color-mix(in srgb, var(--navy-850) 57%, transparent);
@@ -121,6 +123,7 @@
   --text-primary: var(--navy-800);
   --text-secondary: var(--navy-600);
   --accent: var(--blue-700);
+  --focus-ring: var(--blue-700);
   --chart-up: var(--green-700);
   --chart-down: var(--red-700);
   --chart-grid: color-mix(in srgb, var(--blue-700) 24%, transparent);
@@ -129,6 +132,7 @@
   --selected-surface: var(--blue-150);
   --selected-edge: var(--blue-600);
   --control-surface: var(--navy-100);
+  --control-edge: color-mix(in srgb, var(--blue-600) 24%, transparent);
   --control-hover: var(--blue-100);
   --control-pressed: var(--blue-175);
   --glass-surface: color-mix(in srgb, var(--navy-50) 85%, transparent);
@@ -165,7 +169,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 

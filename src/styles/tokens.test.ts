@@ -52,16 +52,16 @@ it('defines every color name in both themes', () => {
   expect(lightNames.filter((name) => !rootNames.includes(name))).toEqual([]);
 });
 
-it('keeps raw colors in the palette', () => {
-  const outsidePalette = sources.flatMap(({ file, text }) =>
+it('keeps raw colors in the palette and palette steps in the theme', () => {
+  const misplacedColors = sources.flatMap(({ file, text }) =>
     text
       .split('\n')
-      .filter(
-        (line) =>
-          rawColor.test(line) &&
-          !(file === 'styles/theme.css' && paletteDeclaration.test(line))
+      .filter((line) =>
+        file === 'styles/theme.css'
+          ? rawColor.test(line) && !paletteDeclaration.test(line)
+          : rawColor.test(line) || paletteStep.test(line)
       )
       .map((line) => `${file}: ${line.trim()}`)
   );
-  expect(outsidePalette).toEqual([]);
+  expect(misplacedColors).toEqual([]);
 });
