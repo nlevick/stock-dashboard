@@ -22,13 +22,6 @@ export const Disabled: Story = {
 export const NamedIcon: Story = {
   args: {
     'aria-label': 'Close',
-    children: <CloseIcon />,
-    style: {
-      display: 'grid',
-      placeItems: 'center',
-      width: '2.5rem',
-      height: '2.5rem',
-      padding: '0.375rem',
-    },
+    icon: <CloseIcon />,
   },
 };

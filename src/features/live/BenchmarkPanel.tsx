@@ -121,10 +121,10 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         <Button
           variant="control"
           className="benchmark-playback"
+          icon={activeMode ? <CloseIcon /> : <PlayIcon />}
           disabled={!totalTicks}
           onClick={onPlayback}
         >
-          {activeMode ? <CloseIcon /> : <PlayIcon />}
           {activeMode ? 'Cancel' : 'Compare'}
         </Button>
       </div>

@@ -37,12 +37,6 @@
   inline-size: 6.75rem;
 }
 
-.benchmark-playback svg {
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  fill: currentColor;
-}
-
 .benchmark [data-empty] {
   color: var(--text-secondary);
 }

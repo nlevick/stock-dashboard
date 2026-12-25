@@ -61,6 +61,7 @@ export function DataStatus({
       {(!loading || pressedRetry) && (
         <Button
           variant="outline"
+          icon={<RetryIcon />}
           aria-label={retryLabel}
           pending={loading}
           onFocus={() => {
@@ -74,7 +75,6 @@ export function DataStatus({
             retry();
           }}
         >
-          <RetryIcon />
           Retry
         </Button>
       )}

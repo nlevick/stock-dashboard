@@ -15,12 +15,10 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
   return (
     <Button
       variant="control"
-      className="theme-toggle"
+      icon={isDark ? <SunIcon /> : <MoonIcon />}
       aria-label={label}
       title={label}
       onClick={onToggle}
-    >
-      {isDark ? <SunIcon /> : <MoonIcon />}
-    </Button>
+    />
   );
 }

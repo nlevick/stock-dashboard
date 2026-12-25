@@ -13,8 +13,3 @@
 .data-status [role='alert'] {
   color: var(--status-error);
 }
-
-.data-status svg {
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
-}

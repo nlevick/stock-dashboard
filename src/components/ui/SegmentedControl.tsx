@@ -37,13 +37,13 @@ export function SegmentedControl<Value extends string>({
         <Button
           key={option.value}
           variant="bare"
-          aria-label={option.icon ? option.label : undefined}
           aria-pressed={value === option.value}
           title={option.title}
           onClick={() => onChange(option.value)}
-        >
-          {option.icon ?? option.label}
-        </Button>
+          {...(option.icon
+            ? { icon: option.icon, 'aria-label': option.label }
+            : { children: option.label })}
+        />
       ))}
     </div>
   );
