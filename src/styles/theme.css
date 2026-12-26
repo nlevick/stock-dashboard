@@ -104,7 +104,7 @@
   --control-surface: color-mix(in srgb, var(--blue-300) 5%, transparent);
   --control-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
   --control-hover: color-mix(in srgb, var(--blue-300) 14%, transparent);
-  --control-pressed: var(--navy-950);
+  --control-pressed: color-mix(in srgb, var(--blue-300) 20%, transparent);
   --glass-surface: color-mix(in srgb, var(--navy-850) 57%, transparent);
   --panel-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
   --panel-shadow: color-mix(in srgb, var(--navy-950) 40%, transparent);
