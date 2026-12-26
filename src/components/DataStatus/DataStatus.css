@@ -6,6 +6,10 @@
   font: var(--type-body);
 }
 
+.data-status button {
+  order: -1;
+}
+
 .data-status-loading {
   color: var(--accent);
 }

@@ -27,6 +27,8 @@
 }
 
 .chart-plot[data-empty='true'] {
+  margin-block-end: var(--space-16);
+  padding-block-end: var(--space-8);
   border-radius: var(--corner-group);
   background: var(--control-surface);
 }
@@ -70,6 +72,7 @@
 }
 
 .chart-status button {
+  order: 0;
   pointer-events: auto;
 }
 
@@ -129,6 +132,11 @@
 }
 
 @media (max-width: 760px) {
+  .chart-plot[data-empty='true'] {
+    margin-block-end: var(--space-4);
+    padding-block-end: 1.25rem;
+  }
+
   .stock-chart {
     height: clamp(13rem, calc(100dvh - 37rem), 18rem);
   }
