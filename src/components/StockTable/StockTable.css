@@ -19,6 +19,15 @@
   scroll-padding-inline: var(--space-6);
 }
 
+.stock-history h2,
+.stock-table-scroll:focus-visible {
+  border-radius: var(--corner-control);
+}
+
+.stock-history h2 {
+  width: fit-content;
+}
+
 .stock-history table {
   min-width: 32.5rem;
   white-space: nowrap;

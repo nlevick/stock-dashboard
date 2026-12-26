@@ -124,7 +124,7 @@ it('replaces the ticker data in place and keeps the quote fixed during chart ins
   ).toBe(chart);
   expect(screen.getByRole('table', { name: 'Historical prices' })).toBe(table);
   const ibitStats = ['$41.00', '$37.00 – $42.00', '15,000'];
-  expectQuote('$38.00', '-$2.00 (-5.00%)', 'Mar 13, 2025', ibitStats);
+  expectQuote('$38.00', '−$2.00 (−5.00%)', 'Mar 13, 2025', ibitStats);
 
   fireEvent.keyDown(chart, { key: 'ArrowLeft' });
   expect(
@@ -132,7 +132,7 @@ it('replaces the ticker data in place and keeps the quote fixed during chart ins
       screen.getByRole('group', { name: 'Inspected observation' })
     ).getByText('2025-03-12')
   ).toBeTruthy();
-  expectQuote('$38.00', '-$2.00 (-5.00%)', 'Mar 13, 2025', ibitStats);
+  expectQuote('$38.00', '−$2.00 (−5.00%)', 'Mar 13, 2025', ibitStats);
 });
 
 it.each([

@@ -80,8 +80,13 @@
   display: block;
   width: 100%;
   height: clamp(16rem, calc(100dvh - 33rem), 24rem);
+  border-radius: var(--corner-control);
   cursor: crosshair;
   touch-action: pan-y;
+}
+
+.stock-chart:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .stock-chart text {

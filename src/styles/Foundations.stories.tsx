@@ -23,6 +23,24 @@ function readDeclarations(selector: string) {
     );
 }
 
+function readNarrowSteps(name: string) {
+  return [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules])
+    .filter((rule) => rule instanceof CSSMediaRule)
+    .flatMap(({ conditionText, cssRules }) =>
+      [...cssRules]
+        .filter(
+          (rule): rule is CSSStyleRule =>
+            rule instanceof CSSStyleRule && rule.selectorText === ':root'
+        )
+        .map(({ style }) => ({
+          condition: conditionText,
+          value: style.getPropertyValue(name).trim(),
+        }))
+    )
+    .filter(({ value }) => value);
+}
+
 function readSteps(prefix: string) {
   return readDeclarations(':root').filter(({ name }) =>
     name.startsWith(prefix)
@@ -113,6 +131,11 @@ export const Typography: Story = {
         <div key={name}>
           <dt>
             <code>{name}</code> <code>{value}</code>
+            {readNarrowSteps(name).map((step) => (
+              <div key={step.condition}>
+                <code>{step.condition}</code> <code>{step.value}</code>
+              </div>
+            ))}
           </dt>
           <dd
             style={{ font: `var(${name})`, fontVariantNumeric: 'tabular-nums' }}

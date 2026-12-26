@@ -36,6 +36,10 @@
   inline-size: 6.75rem;
 }
 
+.benchmark tbody th {
+  font-variant-numeric: normal;
+}
+
 .benchmark [data-empty] {
   color: var(--text-secondary);
 }

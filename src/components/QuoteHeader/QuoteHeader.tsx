@@ -26,6 +26,10 @@ const signedPercent = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
+function formatSigned(format: Intl.NumberFormat, value: number) {
+  return format.format(value).replace('-', '−');
+}
+
 export function QuoteHeader({
   symbol,
   latest,
@@ -65,8 +69,8 @@ export function QuoteHeader({
                 change < 0 ? 'down' : change > 0 ? 'up' : undefined
               }
             >
-              {signedUsd.format(change)}
-              {percent !== null && ` (${signedPercent.format(percent)})`}
+              {formatSigned(signedUsd, change)}
+              {percent !== null && ` (${formatSigned(signedPercent, percent)})`}
             </p>
           )}
         </div>
