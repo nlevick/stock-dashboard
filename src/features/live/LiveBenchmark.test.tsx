@@ -211,14 +211,15 @@ it.each(['tick', 'hold', 'frame'])(
     if (phase !== 'tick') advance(175);
     if (phase === 'frame') advance(1000);
     advance(25);
-    if (phase !== 'hold') expect(screen.getByText('1/4')).toBeTruthy();
+    if (phase !== 'hold')
+      expect(screen.getByRole('cell', { name: /^1 ?\/4/ })).toBeTruthy();
     click('Cancel');
     const frozen = readout();
     expect(frozen).not.toBe(initial);
     expect(button('Compare')).toBe(document.activeElement);
     advance(1500);
     expect(readout()).toBe(frozen);
-    expect(screen.queryByText('4/4')).toBeNull();
+    expect(screen.queryByRole('cell', { name: /^4 ?\/4/ })).toBeNull();
     expect(console.info).toHaveBeenCalledTimes(phase === 'tick' ? 0 : 1);
     click('Compare');
     expect(readout()).toBe(initial);
@@ -246,7 +247,7 @@ it.each(['hidden', 'Line', 'History', 'IBIT', 'unmount'])(
     advance(2000);
     expect(console.info).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
-    expect(screen.queryByText('4/4')).toBeNull();
+    expect(screen.queryByRole('cell', { name: /^4 ?\/4/ })).toBeNull();
   }
 );
 it.each(['tab hiding', 'a chart style change'] as const)(
@@ -342,7 +343,7 @@ it('holds the committed result for one second, resets before the second clock an
   expect(column(1)).not.toContain('—');
   const frame = column(1);
   click('Line');
-  expect(screen.queryByText('4/4')).toBeNull();
+  expect(screen.queryByRole('cell', { name: /^4 ?\/4/ })).toBeNull();
   click('Compare');
   advance(25);
   click('Candles');
@@ -354,11 +355,11 @@ it('holds the committed result for one second, resets before the second clock an
     click('Simulated live');
   });
   expect(readout()).toBe(initial);
-  expect(screen.getAllByText('4/4')).toHaveLength(2);
+  expect(screen.getAllByRole('cell', { name: /^4 ?\/4/ })).toHaveLength(2);
   await act(async () => {
     click('IBIT');
   });
-  expect(screen.queryByText('4/4')).toBeNull();
+  expect(screen.queryByRole('cell', { name: /^4 ?\/4/ })).toBeNull();
 });
 
 it('samples requests and commits together and replaces samples with final pass totals', async () => {

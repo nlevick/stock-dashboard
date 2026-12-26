@@ -132,90 +132,97 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         tab visible for about 13 seconds.
       </p>
       <div className="benchmark-results">
-        <table aria-label="Replay results by mode">
-          <thead>
-            <tr>
-              <th scope="col">Metric</th>
-              {modes.map(({ mode, label }) => (
-                <th
-                  key={mode}
-                  scope="col"
-                  data-active={mode === activeMode || undefined}
-                >
-                  {label}
-                  {mode === activeMode && (
-                    <span className="visually-hidden"> running</span>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Trades received</th>
-              {modes.map(({ mode, label }) => {
-                const active = mode === activeMode;
-                const ticks = active
-                  ? progress.ticks
-                  : (results[mode]?.ticks ?? 0);
-                return (
-                  <td key={mode} data-active={active || undefined}>
-                    {formatShareCount(ticks)}/{formatShareCount(count)}
-                    <span
-                      className="tick-track"
-                      role="progressbar"
-                      aria-label={'Trades received, ' + label.toLowerCase()}
-                      aria-valuemin={0}
-                      aria-valuenow={ticks}
-                      aria-valuemax={count}
-                    >
-                      <span style={{ width: `${(100 * ticks) / count}%` }} />
-                    </span>
-                  </td>
-                );
-              })}
-            </tr>
-            {metrics.map(([label, metric, format, description]) => (
-              <tr
-                key={metric}
-                className={
-                  comparison && metric === 'commits' ? 'commit-row' : undefined
-                }
-              >
-                <th scope="row" title={description}>
-                  {label}
-                </th>
-                {modes.map(({ mode }) => {
+        <div className="benchmark-table">
+          <table aria-label="Replay results by mode">
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                {modes.map(({ mode, label }) => (
+                  <th
+                    key={mode}
+                    scope="col"
+                    data-active={mode === activeMode || undefined}
+                  >
+                    {label}
+                    {mode === activeMode && (
+                      <span className="visually-hidden"> running</span>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Trades received</th>
+                {modes.map(({ mode, label }) => {
                   const active = mode === activeMode;
-                  const result = results[mode];
-                  const value = active
-                    ? metric === 'publishes' || metric === 'commits'
-                      ? progress[metric]
-                      : undefined
-                    : result?.[metric];
-                  const emptyLabel = active
-                    ? 'Run in progress'
-                    : result
-                      ? 'Unavailable'
-                      : 'No completed run';
+                  const ticks = active
+                    ? progress.ticks
+                    : (results[mode]?.ticks ?? 0);
                   return (
-                    <td
-                      key={mode}
-                      data-active={active || undefined}
-                      data-empty={value == null || undefined}
-                      aria-label={value == null ? emptyLabel : undefined}
-                    >
-                      {value == null ? '—' : format(value)}
-                      {comparison &&
-                        metric === 'commits' &&
-                        mode === 'frame' && <ArrowLeftIcon />}
+                    <td key={mode} data-active={active || undefined}>
+                      {formatShareCount(ticks)}
+                      <span className="trade-total">
+                        /{formatShareCount(count)}
+                      </span>
+                      <span
+                        className="tick-track"
+                        role="progressbar"
+                        aria-label={'Trades received, ' + label.toLowerCase()}
+                        aria-valuemin={0}
+                        aria-valuenow={ticks}
+                        aria-valuemax={count}
+                      >
+                        <span style={{ width: `${(100 * ticks) / count}%` }} />
+                      </span>
                     </td>
                   );
                 })}
               </tr>
-            ))}
-          </tbody>
-        </table>
+              {metrics.map(([label, metric, format, description]) => (
+                <tr
+                  key={metric}
+                  className={
+                    comparison && metric === 'commits'
+                      ? 'commit-row'
+                      : undefined
+                  }
+                >
+                  <th scope="row" title={description}>
+                    {label}
+                  </th>
+                  {modes.map(({ mode }) => {
+                    const active = mode === activeMode;
+                    const result = results[mode];
+                    const value = active
+                      ? metric === 'publishes' || metric === 'commits'
+                        ? progress[metric]
+                        : undefined
+                      : result?.[metric];
+                    const emptyLabel = active
+                      ? 'Run in progress'
+                      : result
+                        ? 'Unavailable'
+                        : 'No completed run';
+                    return (
+                      <td
+                        key={mode}
+                        data-active={active || undefined}
+                        data-empty={value == null || undefined}
+                        aria-label={value == null ? emptyLabel : undefined}
+                      >
+                        {value == null ? '—' : format(value)}
+                        {comparison &&
+                          metric === 'commits' &&
+                          mode === 'frame' && <ArrowLeftIcon />}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="benchmark-status" role="status">
           <span className="visually-hidden">{phase}</span>
           {warning && <strong className="benchmark-warning">{warning}</strong>}
