@@ -65,15 +65,15 @@
     background: var(--control-hover);
     color: var(--text-primary);
   }
-
-  .ui-button-outline:where(:hover) {
-    color: var(--accent);
-  }
 }
 
 .ui-button:where(:enabled:not([aria-disabled='true']):active) {
   background: var(--control-pressed);
   color: var(--text-primary);
+}
+
+.ui-button-outline:where(:hover, :active) {
+  color: var(--accent);
 }
 
 .ui-button[aria-pressed='true'] {
