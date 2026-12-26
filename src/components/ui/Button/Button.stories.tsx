@@ -13,10 +13,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const plainLayout = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  padding: 'var(--space-8) var(--space-12)',
+  font: 'var(--type-label)',
+  whiteSpace: 'nowrap',
+} as const;
+
 export const Default: Story = {};
 
-export const Control: Story = {
-  args: { variant: 'control' },
+export const Plain: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div
+      role="group"
+      aria-label="View"
+      style={{
+        display: 'inline-flex',
+        gap: 'var(--space-2)',
+        padding: 'var(--space-2)',
+        borderRadius: 'var(--corner-group)',
+        boxShadow: 'inset 0 0 0 1px var(--control-edge)',
+        color: 'var(--text-secondary)',
+      }}
+    >
+      <Button variant="plain" style={plainLayout} aria-pressed>
+        List
+      </Button>
+      <Button variant="plain" style={plainLayout} aria-pressed={false}>
+        Grid
+      </Button>
+    </div>
+  ),
 };
 
 export const Outline: Story = {
@@ -36,7 +65,7 @@ export const States: Story = {
             Default
           </th>
           <th scope="col" style={{ textAlign: 'start' }}>
-            Control
+            Plain
           </th>
           <th scope="col" style={{ textAlign: 'start' }}>
             Outline
@@ -72,8 +101,8 @@ export const States: Story = {
             <td>
               <Button {...props} />
             </td>
-            <td>
-              <Button variant="control" {...props} />
+            <td style={{ color: 'var(--text-secondary)' }}>
+              <Button variant="plain" style={plainLayout} {...props} />
             </td>
             <td>
               <Button variant="outline" {...props} />

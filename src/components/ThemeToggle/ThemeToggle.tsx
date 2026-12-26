@@ -14,7 +14,6 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
 
   return (
     <Button
-      variant="control"
       icon={isDark ? <SunIcon /> : <MoonIcon />}
       aria-label={label}
       title={label}

@@ -7,12 +7,12 @@
   cursor: pointer;
 }
 
-.ui-button-default {
+.ui-button-plain {
   background: transparent;
   color: inherit;
 }
 
-.ui-button-control,
+.ui-button-default,
 .ui-button-outline {
   display: inline-flex;
   flex: none;
@@ -24,7 +24,7 @@
   white-space: nowrap;
 }
 
-.ui-button-control {
+.ui-button-default {
   min-width: 2.25rem;
   min-height: 2.25rem;
   background: var(--control-surface);
@@ -46,7 +46,7 @@
   block-size: 0.875rem;
 }
 
-.ui-button-default:not(.ui-button-icon-only) > svg:first-child {
+.ui-button-plain:not(.ui-button-icon-only) > svg:first-child {
   margin-inline-end: var(--space-6);
 }
 
@@ -125,7 +125,7 @@
 }
 
 @media (pointer: coarse) {
-  .ui-button-control,
+  .ui-button-default,
   .ui-button-outline {
     min-width: 44px;
     min-height: 44px;
@@ -133,7 +133,7 @@
 }
 
 @media (forced-colors: active) {
-  .ui-button-control,
+  .ui-button-default,
   .ui-button-outline,
   .ui-button[aria-pressed='true'] {
     border: 1px solid;

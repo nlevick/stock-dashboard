@@ -186,10 +186,8 @@ export const Motion: Story = {
         ))}
       </dl>
       <div style={{ display: 'flex', gap: 'var(--space-16)' }}>
-        <Button variant="control">Hover or press</Button>
-        <Button variant="control" pending>
-          Pending
-        </Button>
+        <Button>Hover or press</Button>
+        <Button pending>Pending</Button>
       </div>
       <p>With reduced motion on, buttons change at once and nothing spins.</p>
     </div>
@@ -226,7 +224,7 @@ export const InteractionStates: Story = {
           {label}
         </span>
       ))}
-      <Button variant="control">Tab here for focus</Button>
+      <Button>Tab here for focus</Button>
     </div>
   ),
 };

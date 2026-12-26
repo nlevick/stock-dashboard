@@ -19,6 +19,7 @@ export function TickerItem({
 
   return (
     <Button
+      variant="plain"
       aria-label={symbol}
       aria-describedby={descriptionId}
       aria-pressed={selected}

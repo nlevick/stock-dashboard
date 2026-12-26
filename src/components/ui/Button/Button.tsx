@@ -8,7 +8,7 @@ type ButtonContent =
 
 type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> &
   ButtonContent & {
-    variant?: 'default' | 'control' | 'outline';
+    variant?: 'default' | 'plain' | 'outline';
     pending?: boolean;
   };
 
