@@ -77,8 +77,11 @@ Give each icon a label. In the Chart style group, the button names are
 
 Tab from Candles to Bars. Candles stays selected until you press Space or Enter.
 
-In the dashboard, you can explore the buttons while Compare runs.
-Selecting a different chart style cancels the comparison.
+Tab moves focus without selecting because a selection can have a cost. In the
+dashboard, selecting a different chart style cancels a running comparison. You can
+explore the buttons while Compare runs, and it continues.
+
+Each option is one Tab stop, so keep the list to two or three options.
 
 ## Chart toolbar
 
@@ -99,9 +102,11 @@ to two rows to keep that space.
 
 ## Making changes
 
-Change the selected appearance in [SegmentedControl](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/SegmentedControl.css)
-to update every instance. Change when the toolbar wraps in
-[ChartControls](https://github.com/nlevick/stock-dashboard/blob/main/src/components/CandlestickChart/ChartControls/ChartControls.css).
+Change the selected look in [Button.css](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/Button/Button.css).
+The change also applies to the symbol list. Change the group's edge and spacing in
+[SegmentedControl.css](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/SegmentedControl.css).
+Change when the toolbar wraps in
+[ChartControls.css](https://github.com/nlevick/stock-dashboard/blob/main/src/components/CandlestickChart/ChartControls/ChartControls.css).
 Check text and icons in both themes, then try the toolbar at a narrow width.
 
 [Selection test](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/SegmentedControl.test.tsx)
