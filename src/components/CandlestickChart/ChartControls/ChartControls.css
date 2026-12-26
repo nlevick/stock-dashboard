@@ -39,18 +39,26 @@
 @container (width < 23.5rem) {
   .chart-controls {
     grid-auto-flow: row;
-    grid-template-columns: max-content max-content;
+    grid-template-columns: max-content minmax(0, 1fr);
   }
 
   .chart-modes {
     grid-column: 1 / -1;
-    justify-self: start;
+  }
+
+  .chart-modes,
+  .chart-views {
+    inline-size: auto;
+  }
+
+  .chart-modes button:last-child {
+    flex: 1;
   }
 }
 
 @container (width < 11.625rem) {
   .chart-controls {
-    grid-template-columns: minmax(0, max-content);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .chart-controls .chart-modes button {
@@ -71,18 +79,26 @@
   @container (width < calc(220px + 12.75rem)) {
     .chart-controls {
       grid-auto-flow: row;
-      grid-template-columns: max-content max-content;
+      grid-template-columns: max-content minmax(0, 1fr);
     }
 
     .chart-modes {
       grid-column: 1 / -1;
-      justify-self: start;
+    }
+
+    .chart-modes,
+    .chart-views {
+      inline-size: auto;
+    }
+
+    .chart-modes button:last-child {
+      flex: 1;
     }
   }
 
   @container (width < calc(220px + 1.625rem)) {
     .chart-controls {
-      grid-template-columns: minmax(0, max-content);
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
