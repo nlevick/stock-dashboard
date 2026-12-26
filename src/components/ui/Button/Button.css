@@ -48,6 +48,7 @@
 
 .ui-button-plain:not(.ui-button-icon-only) > svg:first-child {
   margin-inline-end: var(--space-6);
+  vertical-align: calc((1cap - 0.875rem) / 2);
 }
 
 .ui-button-icon-only {
