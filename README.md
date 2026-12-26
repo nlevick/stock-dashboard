@@ -21,6 +21,17 @@ The summary shows how the **React commits** count changed only if both passes pr
 
 ## Design system
 
+This is a small public example of a design system, built for one dashboard. It
+starts with named colors, type, spacing, corners, and motion in
+[theme.css](src/styles/theme.css). The
+[Foundations stories](https://nlevick.github.io/stock-dashboard/storybook/?path=/story/foundations--colors)
+show them in both themes.
+
+One [Button](src/components/ui/Button/Button.tsx) sets the look of every action and
+its states. Its [Storybook page](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-button--overview)
+says when to use each style. [Design system](src/docs/DESIGN_SYSTEM.md) explains
+the main choices and their trade-offs.
+
 The dashboard uses the same [segmented control](src/components/ui/SegmentedControl.tsx)
 for chart mode, interval and style. Try List and Grid in the
 [component overview](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview),
