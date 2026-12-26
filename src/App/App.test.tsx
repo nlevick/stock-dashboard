@@ -130,7 +130,7 @@ it('replaces the ticker data in place and keeps the quote fixed during chart ins
   expect(
     within(
       screen.getByRole('group', { name: 'Inspected observation' })
-    ).getByText('2025-03-12')
+    ).getByText('Mar 12, 2025')
   ).toBeTruthy();
   expectQuote('$38.00', '−$2.00 (−5.00%)', 'Mar 13, 2025', ibitStats);
 });
@@ -335,20 +335,20 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   expect(cancelFrame).toHaveBeenCalledWith(secondFrame);
   act(() => frames[secondFrame - 1](32));
 
-  async function expectHistoricalPin(date: string, label: string) {
+  async function expectHistoricalPin(date: string) {
     const row = await screen.findByRole('button', { name: date });
     fireEvent.click(row);
     expect(row.getAttribute('aria-current')).toBe('true');
     expect(
       within(
         screen.getByRole('group', { name: 'Inspected observation' })
-      ).getByText(label)
+      ).getByText(date)
     ).toBeTruthy();
   }
 
-  await expectHistoricalPin('Nov 13, 2026', '2026-11-13');
+  await expectHistoricalPin('Nov 13, 2026');
   fireEvent.click(screen.getByRole('button', { name: '1D' }));
-  await expectHistoricalPin('Nov 19, 2026', '2026-11-19');
+  await expectHistoricalPin('Nov 19, 2026');
   fireEvent.click(screen.getByRole('button', { name: 'Line' }));
   for (const interval of ['1D', '1W']) {
     fireEvent.click(screen.getByRole('button', { name: interval }));

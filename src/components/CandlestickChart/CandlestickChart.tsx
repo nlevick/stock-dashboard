@@ -14,6 +14,7 @@ import {
 import { Statistic } from '@/components/ui/Statistic/Statistic';
 import type { ChartSource, StockDataPoint } from '@/types/stock';
 import {
+  formatObservationDate,
   formatPrice,
   formatReplayTime,
   formatShareCount,
@@ -68,7 +69,7 @@ const ChartReadout = memo(function ChartReadout({
   const readoutTime = observation
     ? live
       ? formatReplayTime(observation.date)
-      : observation.date
+      : formatObservationDate(observation.date)
     : '—';
 
   return (
@@ -179,7 +180,7 @@ export function CandlestickChart({
       observationSelection.date !== date ||
       source === 'keyboard'
     ) {
-      const time = live ? formatReplayTime(date) : date;
+      const time = live ? formatReplayTime(date) : formatObservationDate(date);
       const announcement =
         source === 'keyboard'
           ? `${time}. ${observationFields.map(({ label, key, format }) => `${label} ${format(observation[key])}`).join(', ')}.`
