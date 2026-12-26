@@ -217,41 +217,6 @@ export const Motion: Story = {
   ),
 };
 
-export const InteractionStates: Story = {
-  render: () => (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 'var(--space-16)',
-        flexWrap: 'wrap',
-      }}
-    >
-      {[
-        ['Enabled', '--control-surface', '--text-secondary', '--control-edge'],
-        ['Hover', '--control-hover', '--text-primary', '--control-edge'],
-        ['Pressed', '--control-pressed', '--text-primary', '--control-edge'],
-        ['Selected', '--selected-surface', '--accent', '--selected-edge'],
-      ].map(([label, surface, text, edge]) => (
-        <span
-          key={label}
-          style={{
-            padding: 'var(--space-8) var(--space-12)',
-            borderRadius: 'var(--corner-control)',
-            background: `var(${surface})`,
-            color: `var(${text})`,
-            boxShadow: `inset 0 0 0 1px var(${edge})`,
-            font: 'var(--type-label)',
-          }}
-        >
-          {label}
-        </span>
-      ))}
-      <Button>Tab here for focus</Button>
-    </div>
-  ),
-};
-
 export const Surfaces: Story = {
   parameters: { dashboardSurface: true },
   render: () => (
