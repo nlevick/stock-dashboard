@@ -41,7 +41,11 @@ export function Button({
       onClick={blocked ? (event) => event.preventDefault() : onClick}
     >
       {pending ? <SpinnerIcon className="ui-button-spinner" /> : icon}
-      {children}
+      {pending && !icon ? (
+        <span className="ui-button-hidden-label">{children}</span>
+      ) : (
+        children
+      )}
     </button>
   );
 }
