@@ -59,8 +59,7 @@ Open each story below and check its **Interactions** panel. Reload the story to 
 
 | Story | Expected result |
 | --- | --- |
-| [Keyboard selection](http://localhost:6006/?path=/story/components-segmentedcontrol--keyboard-selection) | Tab moves focus to 1W. Space selects it and leaves focus there. |
-| [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
+| [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Tab moves focus to Bars without selecting it. Space selects Bars. Tab, then Enter, selects Line. Focus stays on the selected button. |
 | [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces the interval buttons with 1s. History restores 1W. Line stays selected throughout. |
 
 Switch the dashboard theme in the toolbar. Inspect hover, selection and keyboard focus

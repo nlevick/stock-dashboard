@@ -6,10 +6,9 @@ import type { ChartView } from '@/components/CandlestickChart/ChartControls/Char
 import { CandlestickIcon } from '@/components/icons/CandlestickIcon';
 import { LineChartIcon } from '@/components/icons/LineChartIcon';
 import { OhlcBarIcon } from '@/components/icons/OhlcBarIcon';
-import type { StockInterval } from '@/types/stock';
 import { SegmentedControl } from './SegmentedControl';
 
-type OptionValue = 'list' | 'grid' | StockInterval | ChartView;
+type OptionValue = 'list' | 'grid' | ChartView;
 
 const meta = {
   render: function Controlled({ onChange, ...args }) {
@@ -45,32 +44,6 @@ export const View: Story = {
   },
 };
 
-export const KeyboardSelection: Story = {
-  args: {
-    label: 'Bar interval',
-    options: [
-      { value: 'daily', label: '1D' },
-      { value: 'weekly', label: '1W' },
-    ],
-    value: 'daily',
-    onChange: fn(),
-  },
-  play: async ({ args, canvas, userEvent }) => {
-    const weekly = canvas.getByRole('button', { name: '1W', pressed: false });
-    canvas.getByRole('button', { name: '1D' }).focus();
-    await userEvent.tab();
-    await expect(weekly).toHaveFocus();
-    await expect(args.onChange).not.toHaveBeenCalled();
-    await expect(weekly).toHaveAttribute('aria-pressed', 'false');
-    await userEvent.keyboard(' ');
-    await expect(weekly).toHaveFocus();
-    await expect(args.onChange).toHaveBeenCalledWith('weekly');
-    await expect(
-      canvas.getByRole('button', { pressed: true })
-    ).toHaveAccessibleName('1W');
-  },
-};
-
 export const IconOptions: Story = {
   args: {
     label: 'Chart style',
@@ -93,12 +66,20 @@ export const IconOptions: Story = {
     onChange: fn(),
   },
 
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ args, canvas, userEvent }) => {
     const group = within(canvas.getByRole('group', { name: 'Chart style' }));
-    group.getByRole('button', { name: 'Candles', pressed: true });
-    group.getByRole('button', { name: 'Bars' });
+    const candles = group.getByRole('button', { name: 'Candles' });
+    const bars = group.getByRole('button', { name: 'Bars' });
     const line = group.getByRole('button', { name: 'Line' });
-    line.focus();
+    candles.focus();
+    await userEvent.tab();
+    await expect(bars).toHaveFocus();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(candles).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.keyboard(' ');
+    await expect(bars).toHaveFocus();
+    await expect(bars).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     await expect(line).toHaveFocus();
     await expect(line).toHaveAttribute('aria-pressed', 'true');
