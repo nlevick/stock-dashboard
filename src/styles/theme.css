@@ -1,7 +1,6 @@
 @import '../components/ui/Button/Button.css';
 @import '../components/ui/Statistic/Statistic.css';
 @import '../components/DashboardShell/DashboardShell.css';
-@import '../components/ThemeToggle/ThemeToggle.css';
 @import '../components/SymbolRail/SymbolRail.css';
 @import '../components/DataStatus/DataStatus.css';
 @import '../components/QuoteHeader/QuoteHeader.css';
@@ -12,48 +11,134 @@
 @import '../App/App.css';
 @import '../features/live/BenchmarkPanel.css';
 
+@font-face {
+  font-family: Inter;
+  src: url('./inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --navy-50: #fafdff;
+  --navy-100: #eef4fb;
+  --navy-150: #ebf1f9;
+  --navy-300: #a7b6cd;
+  --navy-600: #485f79;
+  --navy-800: #1a3048;
+  --navy-850: #1b2a40;
+  --navy-900: #172335;
+  --navy-950: #0e1623;
+  --blue-100: #e1ecf9;
+  --blue-150: #ccdef3;
+  --blue-175: #bad4f1;
+  --blue-200: #b6d0fa;
+  --blue-300: #94bcf5;
+  --blue-400: #79a0d6;
+  --blue-600: #4a78a9;
+  --blue-700: #2d5c8d;
+  --green-300: #63ddbc;
+  --green-700: #087c62;
+  --red-300: #ff8ca3;
+  --red-700: #be2f32;
+}
+
+:root {
+  --font: Inter, system-ui, sans-serif;
+  --type-price: 400 3.25rem/3.4375rem var(--font);
+  --type-result: 600 2.5rem/2.75rem var(--font);
+  --type-title: 600 1.25rem/1.5rem var(--font);
+  --type-heading: 600 1rem/1.25rem var(--font);
+  --type-value: 500 1rem/1.25rem var(--font);
+  --type-body: 400 0.875rem/1.125rem var(--font);
+  --type-label: 500 0.8125rem/1rem var(--font);
+  --type-axis: 400 12px/16px var(--font);
+
+  --space-2: 0.125rem;
+  --space-4: 0.25rem;
+  --space-6: 0.375rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-48: 3rem;
+
+  --corner-control: 0.375rem;
+  --corner-group: 0.5rem;
+  --corner-panel: 0.875rem;
+
+  --motion-press: 60ms;
+  --motion-hover: 180ms;
+  --motion-spin: 900ms;
+}
+
+@media (width < 1080px) {
+  :root {
+    --type-price: 400 2.5rem/2.625rem var(--font);
+    --type-result: 600 1.75rem/2rem var(--font);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --type-price: 400 2.25rem/2.375rem var(--font);
+    --type-value: 500 0.875rem/1.125rem var(--font);
+  }
+}
+
 :root {
   color-scheme: dark;
   scrollbar-gutter: stable;
-  --bg-primary: #0e1623;
-  --bg-secondary: #172335;
-  --text-primary: #eef4fb;
-  --text-secondary: #a7b6cd;
-  --accent: #b6d0fa;
-  --chart-up: #63ddbc;
-  --chart-down: #ff8ca3;
-  --chart-grid: #a6bde03d;
+  --bg-primary: var(--navy-950);
+  --bg-secondary: var(--navy-900);
+  --text-primary: var(--navy-100);
+  --text-secondary: var(--navy-300);
+  --accent: var(--blue-200);
+  --focus-ring: var(--blue-200);
+  --chart-up: var(--green-300);
+  --chart-down: var(--red-300);
+  --chart-grid: color-mix(in srgb, var(--blue-300) 24%, transparent);
   --volume-opacity: 0.36;
-  --selected-surface: #94bcf51c;
-  --selected-edge: #a9caff30;
-  --control-surface: #94bcf50c;
-  --control-hover: #94bcf516;
-  --glass-surface: #1d2b4291;
-  --panel-edge: #aecafa20;
-  --panel-shadow: #02061126;
-  --row-surface: #a9caff0b;
-  --page-surface: radial-gradient(ellipse at 20% 0%, #1b2a40, transparent 65%);
+  --status-error: var(--red-300);
+  --selected-surface: color-mix(in srgb, var(--blue-300) 22%, transparent);
+  --selected-edge: var(--blue-400);
+  --control-surface: color-mix(in srgb, var(--blue-300) 5%, transparent);
+  --control-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
+  --control-hover: color-mix(in srgb, var(--blue-300) 14%, transparent);
+  --control-pressed: color-mix(in srgb, var(--blue-300) 20%, transparent);
+  --glass-surface: color-mix(in srgb, var(--navy-850) 57%, transparent);
+  --panel-edge: color-mix(in srgb, var(--blue-300) 13%, transparent);
+  --panel-shadow: color-mix(in srgb, var(--navy-950) 40%, transparent);
+  --row-surface: color-mix(in srgb, var(--blue-300) 4%, transparent);
+  --page-surface: radial-gradient(
+    ellipse at 20% 0%,
+    var(--navy-850),
+    transparent 65%
+  );
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg-primary: #eaf2f8;
-  --bg-secondary: #fafdff;
-  --text-primary: #173147;
-  --text-secondary: #456078;
-  --accent: #245e8b;
-  --chart-up: #087c62;
-  --chart-down: #b73556;
-  --chart-grid: #416b8a3d;
+  --bg-primary: var(--navy-150);
+  --bg-secondary: var(--navy-50);
+  --text-primary: var(--navy-800);
+  --text-secondary: var(--navy-600);
+  --accent: var(--blue-700);
+  --focus-ring: var(--blue-700);
+  --chart-up: var(--green-700);
+  --chart-down: var(--red-700);
+  --chart-grid: color-mix(in srgb, var(--blue-700) 24%, transparent);
   --volume-opacity: 0.31;
-  --selected-surface: #e0edf8;
-  --selected-edge: #afcbe0;
-  --control-surface: #edf4f9;
-  --control-hover: #e7f0f8;
-  --glass-surface: #fafdffda;
-  --panel-edge: #5c86a83d;
-  --panel-shadow: #315a7914;
-  --row-surface: #e9f2f9;
+  --status-error: var(--red-700);
+  --selected-surface: var(--blue-150);
+  --selected-edge: var(--blue-600);
+  --control-surface: var(--navy-100);
+  --control-edge: color-mix(in srgb, var(--blue-600) 24%, transparent);
+  --control-hover: var(--blue-100);
+  --control-pressed: var(--blue-175);
+  --glass-surface: color-mix(in srgb, var(--navy-50) 85%, transparent);
+  --panel-edge: color-mix(in srgb, var(--blue-600) 24%, transparent);
+  --panel-shadow: color-mix(in srgb, var(--blue-700) 8%, transparent);
+  --row-surface: var(--navy-150);
   --page-surface: none;
 }
 
@@ -65,12 +150,7 @@ body {
   min-width: 0;
   min-height: 100vh;
   margin: 0;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font);
   background: var(--page-surface) top left / 100vw 100vh no-repeat
     var(--bg-primary);
   color: var(--text-primary);
@@ -89,7 +169,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -106,7 +186,7 @@ button {
 
 .glass-panel {
   min-width: 0;
-  border-radius: 0.875rem;
+  border-radius: var(--corner-panel);
   background: var(--bg-secondary);
   box-shadow:
     inset 0 0 0 1px var(--panel-edge),

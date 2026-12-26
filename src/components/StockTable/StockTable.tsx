@@ -144,7 +144,7 @@ export function StockTable({
                   scope="col"
                   aria-sort={sort.column === key ? sort.direction : undefined}
                 >
-                  <button type="button" onClick={() => sortBy(key)}>
+                  <Button variant="plain" onClick={() => sortBy(key)}>
                     {label}
                     {sort.column === key && (
                       <span
@@ -154,7 +154,7 @@ export function StockTable({
                         {sort.direction === 'ascending' ? '↑' : '↓'}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 </th>
               ))}
             </tr>
@@ -177,6 +177,7 @@ export function StockTable({
                   <th scope="row">
                     {onObservationSelect ? (
                       <Button
+                        variant="plain"
                         className="stock-table-date"
                         aria-current={
                           observation.date === selectedDate || undefined

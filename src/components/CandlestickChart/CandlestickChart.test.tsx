@@ -92,7 +92,7 @@ it('restores the pinned crosshair and readout when the pointer leaves', () => {
   const crosshairX = () =>
     chart.querySelector('.chart-crosshair')?.getAttribute('x1');
 
-  expect(readout.getByText('2025-01-10')).toBeTruthy();
+  expect(readout.getByText('Jan 10, 2025')).toBeTruthy();
   expect(crosshairX()).toBe(wickX(0));
 
   fireEvent(
@@ -102,11 +102,11 @@ it('restores the pinned crosshair and readout when the pointer leaves', () => {
       clientX: 10 + Number(wickX(1)),
     })
   );
-  expect(readout.getByText('2025-02-12')).toBeTruthy();
+  expect(readout.getByText('Feb 12, 2025')).toBeTruthy();
   expect(crosshairX()).toBe(wickX(1));
 
   fireEvent.pointerOut(chart);
-  expect(readout.getByText('2025-01-10')).toBeTruthy();
+  expect(readout.getByText('Jan 10, 2025')).toBeTruthy();
   expect(crosshairX()).toBe(wickX(0));
 });
 
@@ -136,7 +136,7 @@ it.each([
     chart.focus();
     fireEvent.keyDown(chart, { key: 'ArrowLeft' });
     const expectedReadout = readout.textContent;
-    expect(within(readout).getByText('2025-02-12')).toBeTruthy();
+    expect(within(readout).getByText('Feb 12, 2025')).toBeTruthy();
     for (const [label, value] of Object.entries({
       Open: '$12.00',
       High: '$15.00',
@@ -152,7 +152,7 @@ it.each([
     assertLatestQuote();
 
     fireEvent.keyDown(chart, { key: 'End' });
-    expect(within(readout).getByText('2025-03-12')).toBeTruthy();
+    expect(within(readout).getByText('Mar 12, 2025')).toBeTruthy();
     vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(10, 0, CHART_WIDTH, CHART_HEIGHT)
     );
@@ -165,10 +165,10 @@ it.each([
 
     fireEvent.keyDown(chart, { key: 'Home' });
     fireEvent.keyDown(chart, { key: 'ArrowLeft' });
-    expect(within(readout).getByText('2025-01-10')).toBeTruthy();
+    expect(within(readout).getByText('Jan 10, 2025')).toBeTruthy();
     fireEvent.keyDown(chart, { key: 'End' });
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
-    expect(within(readout).getByText('2025-03-12')).toBeTruthy();
+    expect(within(readout).getByText('Mar 12, 2025')).toBeTruthy();
   }
 );
 
@@ -196,15 +196,15 @@ it('keeps a tapped observation after the touch pointer leaves the chart', async 
     })
   );
   fireEvent.pointerOut(chart);
-  expect(readout.getByText('2025-01-10')).toBeTruthy();
+  expect(readout.getByText('Jan 10, 2025')).toBeTruthy();
 
   fireEvent(
     chart,
     new MouseEvent('pointermove', { bubbles: true, clientX: 300 })
   );
-  expect(readout.getByText('2025-02-12')).toBeTruthy();
+  expect(readout.getByText('Feb 12, 2025')).toBeTruthy();
   fireEvent.pointerOut(chart);
-  expect(readout.getByText('2025-03-12')).toBeTruthy();
+  expect(readout.getByText('Mar 12, 2025')).toBeTruthy();
 });
 
 it('shows the latest 100 observations and reuses each ticker and interval independently', async () => {
@@ -264,7 +264,7 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   const observation = screen.getByRole('group', {
     name: 'Inspected observation',
   });
-  expect(within(observation).getByText('2024-12-03')).toBeTruthy();
+  expect(within(observation).getByText('Dec 3, 2024')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: 'Bars' }));
   const barLabel = 'OHLC price and volume bar chart';
@@ -274,7 +274,7 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   expect(fetch).toHaveBeenCalledTimes(1);
 
   fireEvent.click(screen.getByRole('button', { name: '1W' }));
-  await within(observation).findByText('2025-03-07', {}, requestWait);
+  await within(observation).findByText('Mar 7, 2025', {}, requestWait);
   expect(volumeMarks(candleChart)).toHaveLength(100);
   expect(screen.getByRole('img', { name: barLabel })).toBe(candleChart);
   expect(
@@ -301,12 +301,12 @@ it('shows the latest 100 observations and reuses each ticker and interval indepe
   ).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: '1D' }));
-  await within(observation).findByText('2025-03-12', {}, requestWait);
+  await within(observation).findByText('Mar 12, 2025', {}, requestWait);
   expect(volumeMarks(candleChart)).toHaveLength(100);
   fireEvent.click(within(ticker).getByRole('button', { name: 'SPY' }));
   await screen.findByRole('heading', { name: 'SPY' }, requestWait);
   fireEvent.click(screen.getByRole('button', { name: '1W' }));
-  await within(observation).findByText('2025-03-07', {}, requestWait);
+  await within(observation).findByText('Mar 7, 2025', {}, requestWait);
   expect(volumeMarks(candleChart)).toHaveLength(100);
 
   expect(

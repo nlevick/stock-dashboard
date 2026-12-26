@@ -8,11 +8,13 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 
 import { Statistic } from '@/components/ui/Statistic/Statistic';
 import type { ChartSource, StockDataPoint } from '@/types/stock';
 import {
+  formatObservationDate,
   formatPrice,
   formatReplayTime,
   formatShareCount,
@@ -30,6 +32,7 @@ interface CandlestickChartProps {
   running?: boolean;
   loading?: boolean;
   status?: ReactNode;
+  chartRef?: RefObject<SVGSVGElement>;
   // A new object represents a new table activation, even for the same date.
   tablePin?: { date: string };
   onTablePinClear?: () => void;
@@ -66,7 +69,7 @@ const ChartReadout = memo(function ChartReadout({
   const readoutTime = observation
     ? live
       ? formatReplayTime(observation.date)
-      : observation.date
+      : formatObservationDate(observation.date)
     : '—';
 
   return (
@@ -106,10 +109,12 @@ export function CandlestickChart({
   running = false,
   loading = false,
   status,
+  chartRef: sharedChartRef,
   tablePin,
   onTablePinClear,
 }: CandlestickChartProps) {
-  const chartRef = useRef<SVGSVGElement>(null);
+  const ownChartRef = useRef<SVGSVGElement>(null);
+  const chartRef = sharedChartRef ?? ownChartRef;
   const instructionsId = useId();
   const [{ width, height }, setSize] = useState({
     width: CHART_WIDTH,
@@ -165,7 +170,7 @@ export function CandlestickChart({
     const observer = new ResizeObserver(measureChart);
     observer.observe(chart);
     return () => observer.disconnect();
-  }, []);
+  }, [chartRef]);
 
   function inspect(index: number, source: ObservationSelection['source']) {
     const observation = data[index];
@@ -175,7 +180,7 @@ export function CandlestickChart({
       observationSelection.date !== date ||
       source === 'keyboard'
     ) {
-      const time = live ? formatReplayTime(date) : date;
+      const time = live ? formatReplayTime(date) : formatObservationDate(date);
       const announcement =
         source === 'keyboard'
           ? `${time}. ${observationFields.map(({ label, key, format }) => `${label} ${format(observation[key])}`).join(', ')}.`

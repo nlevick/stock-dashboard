@@ -21,6 +21,17 @@ The summary shows how the **React commits** count changed only if both passes pr
 
 ## Design system
 
+This is a small public example of a design system, built for one dashboard. It
+starts with named colors, type, spacing, corners, and motion in
+[theme.css](src/styles/theme.css). The
+[Foundations stories](https://nlevick.github.io/stock-dashboard/storybook/?path=/story/foundations--colors)
+show them in both themes.
+
+One [Button](src/components/ui/Button/Button.tsx) sets the look of every action and
+its states. Its [Storybook page](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-button--overview)
+says when to use each style. [Design system](src/docs/DESIGN_SYSTEM.md) explains
+the main choices and their trade-offs.
+
 The dashboard uses the same [segmented control](src/components/ui/SegmentedControl.tsx)
 for chart mode, interval and style. Try List and Grid in the
 [component overview](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-segmentedcontrol--overview),
@@ -59,8 +70,7 @@ Open each story below and check its **Interactions** panel. Reload the story to 
 
 | Story | Expected result |
 | --- | --- |
-| [Keyboard selection](http://localhost:6006/?path=/story/components-segmentedcontrol--keyboard-selection) | Tab moves focus to 1W. Space selects it and leaves focus there. |
-| [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Enter selects Line and focus stays on it. |
+| [Icon options](http://localhost:6006/?path=/story/components-segmentedcontrol--icon-options) | Tab moves focus to Bars without selecting it. Space selects Bars. Tab, then Enter, selects Line. Focus stays on the selected button. |
 | [History](http://localhost:6006/?path=/story/patterns-chartcontrols--history) | Simulated live replaces the interval buttons with 1s. History restores 1W. Line stays selected throughout. |
 
 Switch the dashboard theme in the toolbar. Inspect hover, selection and keyboard focus

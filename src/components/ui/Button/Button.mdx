@@ -1,0 +1,76 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks';
+import * as Buttons from './Button.stories';
+
+<Meta of={Buttons} name="Overview" />
+
+# Button
+
+Use `Button` for every action in the dashboard. It sets the look of each state,
+so the code that uses it mostly adds layout.
+
+<div
+  className="sb-unstyled"
+  style={{
+    marginTop: '1.5rem',
+    overflowX: 'auto',
+    background: 'var(--bg-primary)',
+    color: 'var(--text-primary)',
+  }}
+>
+  <Story of={Buttons.States} />
+</div>
+
+Hover, press, or Tab to a button to see its other states.
+
+[Open States story](?path=/story/components-button--states)
+
+## Choose a style
+
+Buttons appear in three kinds of places, and each has a style.
+
+- `default` is for an action that stands on its own, such as **Compare**. Do not
+  use it inside a group that already draws an edge.
+- `plain` is for a button inside a container that draws the look, such as a
+  segmented control, the symbol list, or a table. Do not use it alone, because it
+  looks like ordinary text.
+- `outline` is for recovering from a problem, such as **Retry**. Do not use it for
+  routine actions, because **Retry** would then stand out less.
+
+The code does not enforce these rules.
+
+## Icons and labels
+
+Pass an icon through `icon`. `Button` sets its size, 14px beside text and 18px
+alone. An icon with no text needs an `aria-label`, and the type check fails
+without one.
+
+```tsx
+<Button icon={<CloseIcon />}>Cancel</Button>
+<Button icon={<SunIcon />} aria-label="Light theme" />
+```
+
+## Pending
+
+Set `pending` while an action runs. The button shows a spinner, keeps keyboard
+focus, and ignores presses.
+
+The button does not change size, so the controls beside it stay in place. The
+spinner replaces the icon. With no icon, the spinner covers the label, and screen
+readers still get the label.
+
+A pending button uses `aria-disabled` because a button with `disabled` can lose
+keyboard focus. The person would then lose their place on the page. The browser
+still allows presses on an `aria-disabled` button, so `Button` ignores them.
+
+The spinner is hidden from screen readers. Announce the wait in a status message,
+as the [Pending story for DataStatus](?path=/story/patterns-datastatus--pending)
+does.
+
+## Making changes
+
+Change the look of a state in [Button.css](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/Button/Button.css),
+then check every control in the dashboard, in both themes. Colors, type, and
+spacing come from [theme.css](https://github.com/nlevick/stock-dashboard/blob/main/src/styles/theme.css).
+
+[Pending test](https://github.com/nlevick/stock-dashboard/blob/main/src/components/ui/Button/Button.test.tsx)
+and [Retry focus tests](https://github.com/nlevick/stock-dashboard/blob/main/src/App/App.test.tsx)

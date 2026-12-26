@@ -1,10 +1,13 @@
 .data-status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem;
+  align-items: baseline;
+  gap: var(--space-12);
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font: var(--type-body);
+}
+
+.data-status button {
+  order: -1;
 }
 
 .data-status-loading {
@@ -12,20 +15,5 @@
 }
 
 .data-status [role='alert'] {
-  color: var(--chart-down);
-}
-
-.data-status-retry {
-  border: 1px solid currentColor;
-  border-radius: 0.375rem;
-  padding: 0.375rem 0.625rem;
-  background: transparent;
-  color: var(--accent);
-  font-size: 0.8125rem;
-}
-
-@media (pointer: coarse) {
-  .data-status-retry {
-    min-height: 44px;
-  }
+  color: var(--status-error);
 }

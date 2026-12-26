@@ -8,16 +8,19 @@ scales and geometry.
 
 | Area              | Responsibility                                                                                                              | Start here                                                                                                                                                                                            |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard state   | Tracks the ticker, mode, interval, and chart style. Coordinates the quote, history, and replay results.                      | [App](../App/App.tsx)                                                                                                                                                                                 |
+| Dashboard state   | Tracks the ticker, mode, interval, and chart style. Coordinates the quote, history, and replay results.                     | [App](../App/App.tsx)                                                                                                                                                                                 |
 | Data              | Selects the source, validates and normalizes observations, caches development responses, and maps failures to typed errors. | [API client](../services/stockApi.ts), [parser](../services/parseStockData.ts), [cache](../services/cache.ts)                                                                                         |
 | Request lifecycle | Tracks the current request and retry attempt, aborts superseded requests, and ignores late results.                         | [Data hook](../hooks/useStockData.ts)                                                                                                                                                                 |
 | Chart             | Computes scales and marks, measures the SVG, and handles pointer and keyboard inspection.                                   | [Chart model](../components/CandlestickChart/chartModel.ts), [chart interaction](../components/CandlestickChart/CandlestickChart.tsx), [SVG plot](../components/CandlestickChart/CandlestickPlot.tsx) |
-| History table     | Sorts the active series and renders it in a bounded scroll area with a sticky header.                                       | [Stock table](../components/StockTable/StockTable.tsx)                                                                                                                                                 |
+| History table     | Sorts the active series and renders it in a bounded scroll area with a sticky header.                                       | [Stock table](../components/StockTable/StockTable.tsx)                                                                                                                                                |
 
 ## Shared UI
 
 `src/components/ui` holds the reusable controls and label–value display.
-`Button` wraps a native button and defaults to `type="button"`.
+`Button` wraps a native button and defaults to `type="button"`. It sets the look
+of each state and the size of its icon. Its
+[Storybook page](https://nlevick.github.io/stock-dashboard/storybook/?path=/docs/components-button--overview)
+says when to use each style.
 `SegmentedControl` renders the buttons for mode, history interval, and chart
 style. `Statistic` renders labels and values for the quote and chart readout.
 [Chart controls](../components/CandlestickChart/ChartControls/ChartControls.tsx) ·
@@ -28,16 +31,20 @@ Features own their layout and domain-specific rendering. `SymbolRail` owns
 `TickerItem`, which composes `Button` with ticker details. The chart owns its
 scales, axes, and SVG marks. Component styles live alongside the components
 that use them. `index.html` loads `theme.css`, which imports feature styles and
-defines light and dark theme tokens, base styles, and focus treatment. The
-dashboard starts in dark mode and the header button switches themes.
+defines the foundations, base styles, and the focus ring that every control
+shares. The dashboard starts in dark mode and the header button switches themes.
 [Dashboard layout](../App/App.css) · [Theme hook](../hooks/useTheme.ts) ·
 [Theme stylesheet](../styles/theme.css)
+
+[Design system](DESIGN_SYSTEM.md) explains the main design choices and their
+trade-offs.
 
 ### Segmented controls
 
 [SegmentedControl](../components/ui/SegmentedControl.tsx) imports its own
-[stylesheet](../components/ui/SegmentedControl.css) for button spacing, target size,
-hover and selection. Each icon sets its own dimensions and inherits the button color.
+[stylesheet](../components/ui/SegmentedControl.css) for the group's edge, button
+spacing, and target size. [Button.css](../components/ui/Button/Button.css) sets the
+hover, pressed, and selected looks and the icon size.
 The parent supplies the selected value and handles changes. Tab moves focus among
 the buttons without changing which one is pressed. This lets someone inspect
 chart styles during Compare without interrupting the replay.
@@ -108,6 +115,10 @@ The [Pages workflow](../../.github/workflows/deploy.yml) builds the dashboard in
 4. The quote still uses the latest daily close when the chart shows weekly
    history. The quote and weekly history load separately, so either request
    can be retried while the other result remains visible.
+5. Retry stays in place and keeps keyboard focus while data loads and after
+   another failure. After a success, focus moves to the chart, or to the symbol
+   when the daily close was retried. Each use of
+   [DataStatus](../components/DataStatus/DataStatus.tsx) names that target.
 
 ## Chart and interaction
 

@@ -8,14 +8,12 @@
     'observation'
     'plot'
     'instructions';
-  gap: 0.125rem 0.625rem;
-  padding-block: 1.125rem 0.625rem;
-  padding-inline: clamp(0.75rem, 2.5vw, 1.5rem);
+  padding: var(--space-16) var(--space-24) var(--space-8);
 }
 
 .price-history > .quote-header {
   grid-area: quote;
-  margin-block-end: 2.5rem;
+  margin-block-end: var(--space-16);
 }
 
 .price-history > .chart-controls {
@@ -34,7 +32,7 @@
   grid-area: instructions;
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 67.5rem) {
   .price-history {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -42,7 +40,7 @@
       'observation controls'
       'plot plot'
       'instructions instructions';
-    column-gap: 1.5rem;
+    column-gap: var(--space-24);
     align-items: center;
   }
 
@@ -53,6 +51,6 @@
 
 @media (max-width: 760px) {
   .price-history {
-    padding-block: 0.625rem 0.375rem;
+    padding: var(--space-12) var(--space-12) var(--space-8);
   }
 }

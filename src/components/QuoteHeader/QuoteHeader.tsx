@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 import type { StockDataPoint } from '@/types/stock';
 import { formatPrice } from '@/utils/stockFormatting';
@@ -10,6 +10,7 @@ interface QuoteHeaderProps {
   latest?: StockDataPoint;
   previous?: StockDataPoint;
   status?: ReactNode;
+  symbolRef?: RefObject<HTMLHeadingElement>;
   replay?: boolean;
 }
 
@@ -25,11 +26,16 @@ const signedPercent = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
+function formatSigned(format: Intl.NumberFormat, value: number) {
+  return format.format(value).replace('-', '−');
+}
+
 export function QuoteHeader({
   symbol,
   latest,
   previous,
   status,
+  symbolRef,
   replay = false,
 }: QuoteHeaderProps) {
   const change = latest && previous ? latest.close - previous.close : null;
@@ -47,7 +53,9 @@ export function QuoteHeader({
       }
     >
       <div className="quote-identity">
-        <h2 className="quote-symbol">{symbol}</h2>
+        <h2 className="quote-symbol" ref={symbolRef} tabIndex={-1}>
+          {symbol}
+        </h2>
         <div className="quote-price-line">
           {status || (
             <p className="quote-price">
@@ -61,8 +69,8 @@ export function QuoteHeader({
                 change < 0 ? 'down' : change > 0 ? 'up' : undefined
               }
             >
-              {signedUsd.format(change)}
-              {percent !== null && ` (${signedPercent.format(percent)})`}
+              {formatSigned(signedUsd, change)}
+              {percent !== null && ` (${formatSigned(signedPercent, percent)})`}
             </p>
           )}
         </div>

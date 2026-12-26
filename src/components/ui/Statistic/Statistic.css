@@ -1,13 +1,11 @@
-.statistic {
-  font-variant-numeric: tabular-nums;
-}
-
 .statistic > dt {
-  margin-bottom: 0.1875rem;
+  margin-bottom: var(--space-2);
   color: var(--text-secondary);
+  font: var(--type-label);
 }
 
 .statistic > dd {
-  font-weight: 500;
+  font: var(--type-value);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }

@@ -1,25 +1,25 @@
 .table-panel {
+  --cell-inset: var(--space-12);
+  --header-row-height: 2rem;
   display: grid;
-  gap: 0.625rem;
-  padding: 0.875rem clamp(0.75rem, 2.5vw, 1.5rem);
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24) var(--space-12);
 }
 
-.table-panel > h2 {
-  font-size: 1rem;
-  font-weight: 600;
+.table-panel h2 {
+  font: var(--type-heading);
 }
 
 .table-panel table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.875rem;
-  line-height: 1.125rem;
+  font: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
 
 .table-panel :is(th, td) {
-  padding: 0.375rem 0.625rem;
+  padding: var(--space-6) var(--cell-inset);
   text-align: end;
 }
 
@@ -28,10 +28,10 @@
 }
 
 .table-panel thead th {
+  height: var(--header-row-height);
+  padding-block: var(--space-2);
   color: var(--text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1rem;
+  font: var(--type-label);
 }
 
 .table-panel tbody th {
@@ -44,17 +44,7 @@
 
 @media (max-width: 760px) {
   .table-panel {
-    gap: 0.5rem;
-    padding-block: 0.625rem;
-  }
-
-  .table-panel :is(th, td) {
-    padding-block: 0.3125rem;
-  }
-}
-
-@media (max-width: 560px) {
-  .table-panel :is(th, td) {
-    padding-inline: 0.375rem;
+    --cell-inset: var(--space-6);
+    padding: var(--space-12);
   }
 }

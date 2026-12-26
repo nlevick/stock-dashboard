@@ -124,15 +124,15 @@ it('replaces the ticker data in place and keeps the quote fixed during chart ins
   ).toBe(chart);
   expect(screen.getByRole('table', { name: 'Historical prices' })).toBe(table);
   const ibitStats = ['$41.00', '$37.00 – $42.00', '15,000'];
-  expectQuote('$38.00', '-$2.00 (-5.00%)', 'Mar 13, 2025', ibitStats);
+  expectQuote('$38.00', '−$2.00 (−5.00%)', 'Mar 13, 2025', ibitStats);
 
   fireEvent.keyDown(chart, { key: 'ArrowLeft' });
   expect(
     within(
       screen.getByRole('group', { name: 'Inspected observation' })
-    ).getByText('2025-03-12')
+    ).getByText('Mar 12, 2025')
   ).toBeTruthy();
-  expectQuote('$38.00', '-$2.00 (-5.00%)', 'Mar 13, 2025', ibitStats);
+  expectQuote('$38.00', '−$2.00 (−5.00%)', 'Mar 13, 2025', ibitStats);
 });
 
 it.each([
@@ -335,20 +335,20 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
   expect(cancelFrame).toHaveBeenCalledWith(secondFrame);
   act(() => frames[secondFrame - 1](32));
 
-  async function expectHistoricalPin(date: string, label: string) {
+  async function expectHistoricalPin(date: string) {
     const row = await screen.findByRole('button', { name: date });
     fireEvent.click(row);
     expect(row.getAttribute('aria-current')).toBe('true');
     expect(
       within(
         screen.getByRole('group', { name: 'Inspected observation' })
-      ).getByText(label)
+      ).getByText(date)
     ).toBeTruthy();
   }
 
-  await expectHistoricalPin('Nov 13, 2026', '2026-11-13');
+  await expectHistoricalPin('Nov 13, 2026');
   fireEvent.click(screen.getByRole('button', { name: '1D' }));
-  await expectHistoricalPin('Nov 19, 2026', '2026-11-19');
+  await expectHistoricalPin('Nov 19, 2026');
   fireEvent.click(screen.getByRole('button', { name: 'Line' }));
   for (const interval of ['1D', '1W']) {
     fireEvent.click(screen.getByRole('button', { name: interval }));
@@ -374,3 +374,51 @@ it('cancels a pending replay frame on ticker or source changes and restores hist
     ).toBeTruthy();
   }
 });
+
+it.each([
+  ['daily history', '', '1D', 'Retry', 'img'],
+  ['the daily close', '', '1W', 'Retry daily close', 'heading'],
+  ['the replay', '?mode=live', 'Candles', 'Retry', 'img'],
+] as const)(
+  'keeps focus on Retry until %s loads, then moves it to the content',
+  async (_, search, view, retryName, contentRole) => {
+    window.history.replaceState(null, '', window.location.pathname + search);
+    let fail!: () => void;
+    let load!: () => void;
+    const request = () =>
+      new Promise<StockData>((resolve, reject) => {
+        fail = () => reject(new Error());
+        load = () => resolve(snapshot('SPY'));
+      });
+    vi.mocked(fetchReplaySnapshot).mockImplementation(request);
+    vi.mocked(fetchStockData).mockImplementation((symbol, interval) =>
+      interval === 'weekly'
+        ? Promise.resolve(snapshot(symbol, interval))
+        : request()
+    );
+    render(<App />);
+    const press = (button: HTMLElement) =>
+      act(async () => void fireEvent.click(button));
+    await press(screen.getByRole('button', { name: view }));
+    await act(async () => fail());
+
+    const retry = screen.getByRole('button', { name: retryName });
+    const liveRegions = screen.getAllByRole('status');
+    retry.focus();
+    await press(retry);
+    expect(liveRegions).toContain(screen.getByText('Loading...'));
+    expect(retry.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(retry);
+    await act(async () => fail());
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(document.activeElement).toBe(retry);
+
+    await press(retry);
+    await act(async () => load());
+    const content =
+      contentRole === 'img'
+        ? screen.getByRole('img')
+        : screen.getByRole('heading', { name: 'SPY' });
+    expect(document.activeElement).toBe(content);
+  }
+);

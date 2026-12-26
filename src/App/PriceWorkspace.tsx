@@ -1,4 +1,4 @@
-import { memo, useCallback, type ReactNode } from 'react';
+import { memo, useCallback, useRef, type ReactNode } from 'react';
 
 import { CandlestickChart } from '@/components/CandlestickChart/CandlestickChart';
 import {
@@ -30,6 +30,7 @@ export function PriceWorkspace({
   results?: ReplayPair;
   onResult: (pair?: ReplayPair) => void;
 }) {
+  const chartRef = useRef<SVGSVGElement>(null);
   const { view, onViewChange } = controls;
   const { seed, seedRequest, data, readout, playback, stopPlayback } =
     useLiveReplay(liveSymbol, view, onResult);
@@ -73,6 +74,7 @@ export function PriceWorkspace({
             interval="live"
             view={view}
             loading={seedRequest.loading}
+            chartRef={chartRef}
             status={
               playback.totalTicks ? undefined : (
                 <DataStatus
@@ -81,6 +83,7 @@ export function PriceWorkspace({
                   empty
                   emptyMessage="Replay seed unavailable."
                   errorLabel="Replay seed unavailable"
+                  contentRef={chartRef}
                   retry={seedRequest.retry}
                 />
               )

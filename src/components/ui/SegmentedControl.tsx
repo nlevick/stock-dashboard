@@ -36,13 +36,14 @@ export function SegmentedControl<Value extends string>({
       {options.map((option) => (
         <Button
           key={option.value}
-          aria-label={option.icon ? option.label : undefined}
+          variant="plain"
           aria-pressed={value === option.value}
           title={option.title}
           onClick={() => onChange(option.value)}
-        >
-          {option.icon ?? option.label}
-        </Button>
+          {...(option.icon
+            ? { icon: option.icon, 'aria-label': option.label }
+            : { children: option.label })}
+        />
       ))}
     </div>
   );

@@ -1,48 +1,39 @@
 .quote-symbol {
-  font-size: 1.3125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  width: fit-content;
+  border-radius: var(--corner-control);
+  font: var(--type-title);
+  letter-spacing: -0.025em;
 }
 
 .quote-header {
   display: grid;
-  align-items: end;
+  align-items: last baseline;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem;
+  gap: var(--space-8);
 }
 
 .quote-price-line {
   display: flex;
   align-items: baseline;
-  gap: 0.125rem 0.875rem;
-  min-block-size: calc(1.05 * clamp(2.5rem, 5vw, 3.25rem));
-  font-variant-numeric: tabular-nums;
-}
-
-.quote-price-line .data-status {
-  align-self: center;
-}
-
-.quote-price-line .data-status button {
-  white-space: nowrap;
+  gap: 0 var(--space-12);
+  min-block-size: 3.4375rem;
 }
 
 .quote-identity {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-4);
 }
 
 .quote-price {
-  font-size: clamp(2.5rem, 5vw, 3.25rem);
+  font: var(--type-price);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
-  line-height: 1.05;
-  font-weight: 450;
 }
 
 .quote-change {
-  font-size: 1rem;
-  font-weight: 500;
+  font: var(--type-value);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -54,46 +45,47 @@
   color: var(--chart-down);
 }
 
-.dashboard .price-history > .quote-header {
-  margin-block-end: 1rem;
-}
 .stock-summary {
   text-align: end;
 }
-.stock-summary dt {
-  font-size: 0.875rem;
+
+@container (width > 32rem) {
+  .quote-price-line:has(.data-status)::before {
+    width: 0;
+    margin-inline-end: calc(-1 * var(--space-12));
+    font: var(--type-price);
+    content: '\200b';
+  }
 }
-.stock-summary dd {
-  font-size: 1rem;
-}
-@container (max-width: 32rem) {
-  .quote-price-line {
+
+@container (width <= 32rem) {
+  .quote-price-line:not(:has(.data-status)) {
     display: grid;
-    grid-template-rows: auto minmax(1.25rem, auto);
   }
+
+  .quote-price-line {
+    min-block-size: 3.5rem;
+  }
+
+  .quote-header:has(.data-status) {
+    align-items: end;
+  }
+
   .quote-price-line .data-status {
-    grid-row: span 2;
+    align-items: center;
   }
-  .quote-price {
-    font-size: 2.25rem;
-  }
-  .quote-change {
-    font-size: 0.875rem;
-  }
-  .stock-summary dt,
-  .stock-summary dd {
-    font-size: 0.8125rem;
+
+  .quote-price-line .data-status button {
+    align-self: start;
   }
 }
-@container (max-width: 19rem) {
-  .quote-price {
-    font-size: 2rem;
+
+@container (width < 14rem) {
+  .quote-header {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .quote-change {
-    font-size: 0.75rem;
-  }
-  .stock-summary dt,
-  .stock-summary dd {
-    font-size: 0.75rem;
+
+  .stock-summary {
+    text-align: start;
   }
 }

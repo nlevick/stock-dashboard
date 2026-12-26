@@ -1,21 +1,25 @@
-.benchmark-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.benchmark-heading h2 {
-  font-size: 1rem;
-  font-weight: 600;
-}
 .benchmark {
   container: benchmark / inline-size;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-24);
+}
+
+.benchmark-heading {
+  display: contents;
 }
 
 .benchmark-intro,
 .benchmark-status {
   color: var(--text-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.35;
+  font: var(--type-body);
+}
+
+.benchmark-table {
+  margin-inline: calc(-1 * var(--cell-inset));
+}
+
+.benchmark :is(th, td) {
+  vertical-align: baseline;
 }
 
 .benchmark td {
@@ -26,43 +30,14 @@
   width: 43%;
 }
 
-.benchmark thead th:not(:first-child) {
-  padding-inline-start: 0;
-}
-
 .benchmark-playback {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem;
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
   inline-size: 6.75rem;
-  flex: none;
-  min-block-size: 2.25rem;
-  padding: 0.25rem 0.375rem;
-  border: 1px solid var(--panel-edge);
-  border-radius: 0.375rem;
-  background: var(--control-surface);
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 550;
-  line-height: 1rem;
-  white-space: nowrap;
 }
 
-.benchmark-playback svg {
-  flex: none;
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  fill: currentColor;
-}
-
-.benchmark-playback:enabled:hover {
-  background: var(--control-hover);
-  color: var(--accent);
-}
-
-.benchmark-playback:disabled {
-  opacity: 0.65;
+.benchmark tbody th {
+  font-variant-numeric: normal;
 }
 
 .benchmark [data-empty] {
@@ -77,10 +52,10 @@
 }
 .tick-track {
   display: block;
-  margin-top: 0.3125rem;
-  background: var(--selected-surface);
+  margin-top: var(--space-4);
+  background: var(--chart-grid);
   height: 4px;
-  border-radius: 1rem;
+  border-radius: 2px;
   overflow: hidden;
 }
 .tick-track > span {
@@ -92,47 +67,55 @@
   background: var(--accent);
 }
 @container benchmark (max-width: 28rem) {
-  .benchmark table,
-  .benchmark thead th {
-    font-size: 0.75rem;
-  }
-  .benchmark :is(th, td) {
-    padding-inline: 0.1875rem;
-  }
   .benchmark th:first-child {
-    width: auto;
+    width: 40%;
+    padding-inline-end: 0;
   }
-  .benchmark thead th:not(:first-child) {
-    width: max(31%, 13.75ch);
+  .trade-total {
+    display: none;
+  }
+  .benchmark :is(th, td):not(:first-child) {
+    padding-inline-start: var(--space-2);
   }
   .benchmark tbody th {
     overflow-wrap: anywhere;
   }
 }
-@container benchmark (max-width: 19rem) {
-  .benchmark table,
-  .benchmark thead th {
-    font-size: 0.6875rem;
-  }
-  .benchmark-heading h2 {
-    font-size: 0.875rem;
-  }
-  .benchmark-playback {
-    inline-size: 6rem;
+@container benchmark (width < 18rem) {
+  .benchmark table {
+    font-size: 0.8125rem;
   }
 }
 
-@media (pointer: coarse) {
+@media (max-width: 760px) {
+  .benchmark {
+    column-gap: var(--space-12);
+  }
   .benchmark-playback {
-    min-block-size: 44px;
+    align-self: start;
+  }
+}
+@container benchmark (width < 14rem) {
+  .benchmark-heading h2,
+  .benchmark-intro {
+    grid-column: 1 / -1;
+  }
+  .benchmark-playback {
+    grid-area: 3 / 1;
+    justify-self: start;
+  }
+  .benchmark :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
 .benchmark-results {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
+  gap: var(--space-12);
+  margin-block-start: var(--space-8);
 }
 @container benchmark (width < 48rem) {
   .benchmark-status {
@@ -148,23 +131,21 @@
 }
 .benchmark-comparison {
   display: grid;
-  gap: 0.375rem;
-  font-variant-numeric: tabular-nums;
+  gap: var(--space-6);
 }
 .benchmark-comparison strong {
   color: var(--text-primary);
-  font-size: 0.9375rem;
-  font-weight: 550;
+  font: var(--type-heading);
 }
 .benchmark-comparison strong span {
-  margin-right: 0.25rem;
+  margin-right: var(--space-4);
   color: var(--accent);
-  font-size: 1.75rem;
+  font: 600 1.75rem/2rem var(--font);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
-  line-height: 1.1;
 }
 .benchmark-warning {
-  color: var(--chart-down);
+  color: var(--status-error);
 }
 .benchmark-match {
   color: var(--chart-up);
@@ -184,15 +165,18 @@
 @container benchmark (min-width: 48rem) {
   .benchmark-results {
     grid-template-columns: minmax(0, 1fr) 16rem;
-    gap: 3rem;
+    gap: var(--space-48);
   }
   .benchmark-status {
     align-self: end;
-    padding-bottom: 0.25rem;
+  }
+  .benchmark-comparison {
+    margin-block-end: 0.6875rem;
   }
   .benchmark-comparison strong span {
     display: block;
-    font-size: 2.5rem;
+    font: var(--type-result);
+    font-variant-numeric: tabular-nums;
   }
   .commit-row svg {
     display: block;
@@ -200,7 +184,7 @@
     width: 1.125rem;
     height: 1.125rem;
     top: 50%;
-    left: calc(100% + 0.9375rem);
+    left: calc(100% + 0.5625rem);
     transform: translateY(-50%);
   }
 }
