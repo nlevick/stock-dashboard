@@ -45,7 +45,7 @@ moves the mode buttons above the other groups to keep touch targets at least 44p
 
 ## Run locally
 
-Use Node.js 22.12 or later. The production build reads bundled historical snapshots and needs no API key.
+Use Node.js 22.14 or later. The production build reads bundled historical snapshots and needs no API key.
 
 ```sh
 npm ci
@@ -86,4 +86,4 @@ python3 -m http.server 6007 --bind 127.0.0.1 --directory storybook-static
 
 Open [the static History story](http://127.0.0.1:6007/?path=/story/patterns-chartcontrols--history)
 and refresh it. The catalog runs independently of the dashboard's `/stock-dashboard/` base.
-Run `npx vitest run` and `npm run build` separately for the dashboard.
+Run `npm test` and `npm run build` separately for the dashboard.

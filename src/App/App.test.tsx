@@ -391,10 +391,9 @@ it.each([
         load = () => resolve(snapshot('SPY'));
       });
     vi.mocked(fetchReplaySnapshot).mockImplementation(request);
-    vi.mocked(fetchStockData).mockImplementation((symbol, interval) =>
-      interval === 'weekly'
-        ? Promise.resolve(snapshot(symbol, interval))
-        : request()
+    const weeklyHistory = new Promise<StockData>(() => {});
+    vi.mocked(fetchStockData).mockImplementation((_, interval) =>
+      interval === 'weekly' ? weeklyHistory : request()
     );
     render(<App />);
     const press = (button: HTMLElement) =>
@@ -406,7 +405,9 @@ it.each([
     const liveRegions = screen.getAllByRole('status');
     retry.focus();
     await press(retry);
-    expect(liveRegions).toContain(screen.getByText('Loading...'));
+    for (const message of screen.getAllByText('Loading...')) {
+      expect(liveRegions).toContain(message);
+    }
     expect(retry.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(retry);
     await act(async () => fail());
@@ -422,3 +423,23 @@ it.each([
     expect(document.activeElement).toBe(content);
   }
 );
+
+it('leaves focus alone when the user moves on during a reload', async () => {
+  let load!: () => void;
+  vi.mocked(fetchStockData)
+    .mockRejectedValueOnce(new Error())
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        load = () => resolve(snapshot('SPY'));
+      })
+    );
+  render(<App />);
+  const retry = await screen.findByRole('button', { name: 'Retry' });
+  retry.focus();
+  fireEvent.click(retry);
+  const lineButton = screen.getByRole('button', { name: 'Line' });
+  lineButton.focus();
+  await act(async () => load());
+  expect(screen.queryByText('Loading...')).toBeNull();
+  expect(document.activeElement).toBe(lineButton);
+});

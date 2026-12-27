@@ -1,8 +1,6 @@
 export function LineChartIcon() {
   return (
     <svg
-      width="1.125rem"
-      height="1.125rem"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"

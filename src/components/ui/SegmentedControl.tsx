@@ -38,12 +38,13 @@ export function SegmentedControl<Value extends string>({
           key={option.value}
           variant="plain"
           aria-pressed={value === option.value}
+          icon={option.icon}
+          aria-label={option.icon ? option.label : undefined}
           title={option.title}
           onClick={() => onChange(option.value)}
-          {...(option.icon
-            ? { icon: option.icon, 'aria-label': option.label }
-            : { children: option.label })}
-        />
+        >
+          {option.icon ? null : option.label}
+        </Button>
       ))}
     </div>
   );

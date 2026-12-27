@@ -5,7 +5,7 @@ import type { StockDataPoint } from '@/types/stock';
 import {
   formatObservationDate,
   formatPrice,
-  formatShareCount,
+  formatCount,
 } from '@/utils/stockFormatting';
 
 const priceColumns = [
@@ -192,7 +192,7 @@ export function StockTable({
                   {priceColumns.map(({ key }) => (
                     <td key={key}>{formatPrice(observation[key])}</td>
                   ))}
-                  <td>{formatShareCount(observation.volume)}</td>
+                  <td>{formatCount(observation.volume)}</td>
                 </tr>
               );
             })}

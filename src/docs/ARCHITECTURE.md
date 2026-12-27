@@ -33,7 +33,7 @@ scales, axes, and SVG marks. Component styles live alongside the components
 that use them. `index.html` loads `theme.css`, which imports feature styles and
 defines the foundations, base styles, and the focus ring that every control
 shares. The dashboard starts in dark mode and the header button switches themes.
-[Dashboard layout](../App/App.css) · [Theme hook](../hooks/useTheme.ts) ·
+[Dashboard layout](../components/DashboardShell/DashboardShell.css) · [Theme hook](../hooks/useTheme.ts) ·
 [Theme stylesheet](../styles/theme.css)
 
 [Design system](DESIGN_SYSTEM.md) explains the main design choices and their
@@ -208,8 +208,8 @@ and record the browser, device and number of pairs alongside any results.
 ## Tests
 
 ```sh
-npm exec -- vitest run
-npm exec -- eslint .
+npm test
+npm run lint
 npm run format:check
 npm run build
 ```
