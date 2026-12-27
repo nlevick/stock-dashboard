@@ -3,7 +3,7 @@ export const formatPrice = new Intl.NumberFormat('en-US', {
   currency: 'USD',
 }).format;
 
-export const formatShareCount = new Intl.NumberFormat('en-US').format;
+export const formatCount = new Intl.NumberFormat('en-US').format;
 
 const observationDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',

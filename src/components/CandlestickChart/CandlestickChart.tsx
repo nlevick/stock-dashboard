@@ -17,7 +17,7 @@ import {
   formatObservationDate,
   formatPrice,
   formatReplayTime,
-  formatShareCount,
+  formatCount,
 } from '@/utils/stockFormatting';
 
 import { CandlestickPlot } from './CandlestickPlot';
@@ -51,7 +51,7 @@ const observationFields = [
   { label: 'High', key: 'high', format: formatPrice },
   { label: 'Low', key: 'low', format: formatPrice },
   { label: 'Close', key: 'close', format: formatPrice },
-  { label: 'Volume', key: 'volume', format: formatShareCount },
+  { label: 'Volume', key: 'volume', format: formatCount },
 ] as const;
 
 const MIN_CHART_WIDTH = 160;

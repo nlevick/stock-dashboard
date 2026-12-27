@@ -133,7 +133,6 @@ function App() {
                 !historyLoading ||
                 retriedQuote === symbol) && (
                 <DataStatus
-                  key={symbol}
                   loading={daily.loading}
                   error={daily.error}
                   empty

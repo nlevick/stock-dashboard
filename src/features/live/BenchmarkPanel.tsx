@@ -4,7 +4,7 @@ import { ArrowLeftIcon } from '@/components/icons/ArrowLeftIcon';
 import { CloseIcon } from '@/components/icons/CloseIcon';
 import { PlayIcon } from '@/components/icons/PlayIcon';
 import { Button } from '@/components/ui/Button/Button';
-import { formatShareCount } from '@/utils/stockFormatting';
+import { formatCount } from '@/utils/stockFormatting';
 
 import { candlesMatch, CANDLE_DURATION_MS } from './candleSeries';
 import type { PublishMode } from './candlePublisher';
@@ -18,8 +18,8 @@ const decimal = new Intl.NumberFormat('en-US', {
 }).format;
 const metrics = [
   ['Replay duration', 'elapsedMs', (ms: number) => `${decimal(ms / 1_000)} s`],
-  ['Chart update requests', 'publishes', formatShareCount],
-  ['React commits', 'commits', formatShareCount],
+  ['Chart update requests', 'publishes', formatCount],
+  ['React commits', 'commits', formatCount],
   [
     'Tick-to-chart latency (p95)',
     'p95TickToChartMs',
@@ -33,7 +33,7 @@ const modes = [
   { mode: 'frame', label: 'Per refresh' },
 ] as const;
 
-function commitDifference(before: number, after: number) {
+function describeCommitDifference(before: number, after: number) {
   if (before === after) return 'Same number of React commits';
   if (!before) return 'More React commits';
   const percent = (100 * Math.abs(before - after)) / before;
@@ -45,7 +45,7 @@ function commitDifference(before: number, after: number) {
   );
 }
 
-function comparisonWarning({ tick, frame }: ReplayPair, count: number) {
+function getComparisonWarning({ tick, frame }: ReplayPair, count: number) {
   if (
     tick.ticks !== count ||
     frame.ticks !== count ||
@@ -68,7 +68,7 @@ function Comparison({ tick, frame }: ReplayPair) {
   const candles = tick.candles.length;
   return (
     <span className="benchmark-comparison">
-      <strong>{commitDifference(tick.commits, frame.commits)}</strong>
+      <strong>{describeCommitDifference(tick.commits, frame.commits)}</strong>
       <span className="benchmark-match">
         <span aria-hidden="true">✓ </span>
         {candles === 1
@@ -100,7 +100,7 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
     ? { tick: first }
     : (completed ?? {});
   const pair = activeMode ? undefined : completed;
-  const warning = pair && comparisonWarning(pair, count);
+  const warning = pair && getComparisonWarning(pair, count);
   const comparison = warning ? undefined : pair;
   const phase =
     activeMode === 'tick'
@@ -128,8 +128,8 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
         </Button>
       </div>
       <p className="benchmark-intro">
-        Compare two ways to chart {formatShareCount(count)} trades. Keep this
-        tab visible for about 13 seconds.
+        Compare two ways to chart {formatCount(count)} trades. Keep this tab
+        visible for about 13 seconds.
       </p>
       <div className="benchmark-results">
         <div className="benchmark-table">
@@ -161,10 +161,8 @@ export const BenchmarkPanel = memo(function BenchmarkPanel({
                     : (results[mode]?.ticks ?? 0);
                   return (
                     <td key={mode} data-active={active || undefined}>
-                      {formatShareCount(ticks)}
-                      <span className="trade-total">
-                        /{formatShareCount(count)}
-                      </span>
+                      {formatCount(ticks)}
+                      <span className="trade-total">/{formatCount(count)}</span>
                       <span
                         className="tick-track"
                         role="progressbar"

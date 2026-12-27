@@ -5,7 +5,7 @@ import type { StockDataPoint } from '@/types/stock';
 import {
   formatObservationDate,
   formatPrice,
-  formatShareCount,
+  formatCount,
 } from '@/utils/stockFormatting';
 
 export function StockSummary({
@@ -39,7 +39,7 @@ export function StockSummary({
             />
             <Statistic
               label="Volume"
-              value={observation ? formatShareCount(observation.volume) : '—'}
+              value={observation ? formatCount(observation.volume) : '—'}
             />
           </dl>
         )}
